@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  html[data-text-size='large'] {
+    font-size: 18.5px;
+  }
+
+  body {
+    @apply bg-surface-base text-slate-900 overflow-x-hidden;
+    min-width: 320px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+  }
+
+  /* High Contrast Accessibility Mode */
+  html[data-contrast='high'] body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  html[data-contrast='high'] .hc-surface,
+  html[data-contrast='high'] .bg-white,
+  html[data-contrast='high'] .bg-surface-card,
+  html[data-contrast='high'] .bg-surface-base,
+  html[data-contrast='high'] .bg-surface-muted {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #ffd60a !important;
+  }
+
+  html[data-contrast='high'] .text-slate-500,
+  html[data-contrast='high'] .text-slate-600,
+  html[data-contrast='high'] .text-slate-700,
+  html[data-contrast='high'] .text-slate-800,
+  html[data-contrast='high'] .text-slate-900 {
+    color: #ffffff !important;
+  }
+
+  html[data-contrast='high'] .bg-brand-600,
+  html[data-contrast='high'] .bg-brand-700 {
+    background-color: #ffd60a !important;
+    color: #000000 !important;
+    border-color: #ffffff !important;
+  }
+
+  html[data-contrast='high'] .bg-brand-50,
+  html[data-contrast='high'] .bg-brand-100,
+  html[data-contrast='high'] .bg-saffron-50,
+  html[data-contrast='high'] .bg-emerald-50,
+  html[data-contrast='high'] .bg-amber-50,
+  html[data-contrast='high'] .bg-rose-50,
+  html[data-contrast='high'] .bg-indigo-50 {
+    background-color: #111111 !important;
+    color: #ffd60a !important;
+    border-color: #ffd60a !important;
+  }
+
+  html[data-contrast='high'] a,
+  html[data-contrast='high'] button {
+    outline-color: #ffd60a !important;
+  }
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}

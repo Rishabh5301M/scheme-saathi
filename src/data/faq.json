@@ -1,0 +1,58 @@
+[
+  {
+    "id": "faq_direct_apply",
+    "category": "partners",
+    "questionKey": "faq.q1.q",
+    "answerKey": "faq.q1.a",
+    "keywords": ["direct", "apply", "middleman", "channel partner", "sca", "psb", "rrb", "nbfc"]
+  },
+  {
+    "id": "faq_cap_140k",
+    "category": "schemes",
+    "questionKey": "faq.q2.q",
+    "answerKey": "faq.q2.a",
+    "keywords": ["140000", "1,40,000", "125000", "1,25,000", "126000", "cap", "micro"]
+  },
+  {
+    "id": "faq_income_limit",
+    "category": "eligibility",
+    "questionKey": "faq.q3.q",
+    "answerKey": "faq.q3.a",
+    "keywords": ["income", "500000", "5 lakh", "eligible", "family"]
+  },
+  {
+    "id": "faq_education_assumed",
+    "category": "schemes",
+    "questionKey": "faq.q4.q",
+    "answerKey": "faq.q4.a",
+    "keywords": ["education", "student", "rate", "assumed", "moratorium"]
+  },
+  {
+    "id": "faq_privacy_device",
+    "category": "privacy",
+    "questionKey": "faq.q5.q",
+    "answerKey": "faq.q5.a",
+    "keywords": ["privacy", "data", "server", "delete", "revoke", "localstorage"]
+  },
+  {
+    "id": "faq_audit_blockchain",
+    "category": "privacy",
+    "questionKey": "faq.q6.q",
+    "answerKey": "faq.q6.a",
+    "keywords": ["audit", "blockchain", "hash", "sha-256", "tamper"]
+  },
+  {
+    "id": "faq_moratorium_modes",
+    "category": "repayment",
+    "questionKey": "faq.q7.q",
+    "answerKey": "faq.q7.a",
+    "keywords": ["moratorium", "interest", "accruing", "emi", "grace"]
+  },
+  {
+    "id": "faq_partner_excluded",
+    "category": "partners",
+    "questionKey": "faq.q8.q",
+    "answerKey": "faq.q8.a",
+    "keywords": ["npa", "excluded", "overdue", "partner", "filter"]
+  }
+]

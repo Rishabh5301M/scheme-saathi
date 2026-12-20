@@ -1,0 +1,93 @@
+[
+  {
+    "id": "persona_street_vendor",
+    "nameKey": "personas.vendor.name",
+    "roleKey": "personas.vendor.role",
+    "expectedSchemeKey": "schemes.micro.name",
+    "badgeColor": "teal",
+    "profile": {
+      "purpose": "business",
+      "projectType": "food_stall",
+      "projectCost": 140000,
+      "marginMoney": 15000,
+      "annualFamilyIncome": 240000,
+      "category": "SC",
+      "householdSize": 4,
+      "state": "Maharashtra",
+      "district": "Pune",
+      "pinCode": "411001",
+      "lat": 18.5204,
+      "lng": 73.8567,
+      "savingsOnlyMode": false
+    }
+  },
+  {
+    "id": "persona_tailor",
+    "nameKey": "personas.tailor.name",
+    "roleKey": "personas.tailor.role",
+    "expectedSchemeKey": "schemes.term.name",
+    "badgeColor": "amber",
+    "profile": {
+      "purpose": "business",
+      "projectType": "tailoring",
+      "projectCost": 650000,
+      "marginMoney": 75000,
+      "annualFamilyIncome": 380000,
+      "category": "SC",
+      "householdSize": 5,
+      "state": "Odisha",
+      "district": "Khordha",
+      "pinCode": "751001",
+      "lat": 20.2961,
+      "lng": 85.8245,
+      "savingsOnlyMode": false
+    }
+  },
+  {
+    "id": "persona_student",
+    "nameKey": "personas.student.name",
+    "roleKey": "personas.student.role",
+    "expectedSchemeKey": "schemes.education.name",
+    "badgeColor": "indigo",
+    "profile": {
+      "purpose": "education",
+      "projectCost": 420000,
+      "marginMoney": 45000,
+      "annualFamilyIncome": 310000,
+      "category": "SC",
+      "householdSize": 4,
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "pinCode": "226001",
+      "lat": 26.8467,
+      "lng": 80.9462,
+      "educationCourse": "B.Tech Computer Science",
+      "educationInstitution": "Sample State Technical Institute",
+      "educationDurationMonths": 48,
+      "educationAdmissionConfirmed": true,
+      "savingsOnlyMode": false
+    }
+  },
+  {
+    "id": "persona_over_income",
+    "nameKey": "personas.overIncome.name",
+    "roleKey": "personas.overIncome.role",
+    "expectedSchemeKey": "result.outcomeIneligible",
+    "badgeColor": "rose",
+    "profile": {
+      "purpose": "business",
+      "projectType": "kirana",
+      "projectCost": 320000,
+      "marginMoney": 40000,
+      "annualFamilyIncome": 640000,
+      "category": "SC",
+      "householdSize": 3,
+      "state": "Karnataka",
+      "district": "Bengaluru Urban",
+      "pinCode": "560001",
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "savingsOnlyMode": false
+    }
+  }
+]

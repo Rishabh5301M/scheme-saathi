@@ -1,0 +1,44 @@
+[
+  {
+    "id": "margin_money",
+    "termKey": "glossary.marginMoney.term",
+    "shortKey": "glossary.marginMoney.short",
+    "detailKey": "glossary.marginMoney.detail",
+    "exampleKey": "glossary.marginMoney.example"
+  },
+  {
+    "id": "moratorium",
+    "termKey": "glossary.moratorium.term",
+    "shortKey": "glossary.moratorium.short",
+    "detailKey": "glossary.moratorium.detail",
+    "exampleKey": "glossary.moratorium.example"
+  },
+  {
+    "id": "emi",
+    "termKey": "glossary.emi.term",
+    "shortKey": "glossary.emi.short",
+    "detailKey": "glossary.emi.detail",
+    "exampleKey": "glossary.emi.example"
+  },
+  {
+    "id": "npa",
+    "termKey": "glossary.npa.term",
+    "shortKey": "glossary.npa.short",
+    "detailKey": "glossary.npa.detail",
+    "exampleKey": "glossary.npa.example"
+  },
+  {
+    "id": "channel_partner",
+    "termKey": "glossary.channelPartner.term",
+    "shortKey": "glossary.channelPartner.short",
+    "detailKey": "glossary.channelPartner.detail",
+    "exampleKey": "glossary.channelPartner.example"
+  },
+  {
+    "id": "reducing_balance",
+    "termKey": "glossary.reducingBalance.term",
+    "shortKey": "glossary.reducingBalance.short",
+    "detailKey": "glossary.reducingBalance.detail",
+    "exampleKey": "glossary.reducingBalance.example"
+  }
+]
