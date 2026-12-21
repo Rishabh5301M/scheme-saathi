@@ -3,18 +3,23 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  Info,
   LocateFixed,
   MapPin,
   Phone,
   ShieldAlert,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { INDIAN_STATES_DISTRICTS, PIN_COORDINATES } from '../config';
+import { INDIAN_STATES_DISTRICTS, OFFICIAL_SOURCES, PIN_COORDINATES } from '../config';
 import partnersData from '../data/partners.json';
 import { evaluatePartners } from '../engine/routing';
 import { recommendScheme } from '../engine/recommend';
 import type { ExclusionReason, Partner, PartnerType } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
+import { EmptyStateCard } from '../components/common/EmptyStateCard';
+import { HintPopover } from '../components/common/HintPopover';
+import { NextStepsTimeline } from '../components/common/NextStepsTimeline';
+import { SourceBadge } from '../components/common/SourceBadge';
 
 const PartnerMap = lazy(() => import('../components/map/PartnerMap'));
 const allPartners = partnersData as Partner[];
@@ -133,6 +138,11 @@ export function PartnersPage() {
     }
   };
 
+  const selectedPartner = allPartners.find((p) => p.id === selectedPartnerId) ?? null;
+  const showNbfcCallout =
+    (activeSchemeId === 'micro' || !activeSchemeId) &&
+    (selectedType === 'NBFC-MFI' || selectedPartner?.type === 'NBFC-MFI');
+
   const mapCenter: [number, number] = userCoords
     ? [userCoords.lat, userCoords.lng]
     : [20.5937, 78.9629];
@@ -145,7 +155,33 @@ export function PartnersPage() {
           {t('partners.title')}
         </h1>
         <p className="mt-1 text-sm text-slate-600">{t('partners.subtitle')}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-secondary">
+          <span className="inline-flex items-center gap-1">
+            <span>{t('partners.normOverduesLabel')}</span>
+            <SourceBadge
+              source="official"
+              sourceUrl={OFFICIAL_SOURCES.dosjeFaq}
+              sourceLabel="DoSJE NSFDC FAQ"
+            />
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span>{t('partners.normNpaLabel', { pct: config.partnerMaxNpaPct.toFixed(1) })}</span>
+            <HintPopover termKey="npa" />
+            <SourceBadge source={config.sourceTags.partnerMaxNpaPct} />
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span>{t('partners.scaExplainShort')}</span>
+            <HintPopover termKey="sca" />
+          </span>
+        </div>
       </div>
+
+      {rec.outcome === 'incomplete' && (
+        <EmptyStateCard
+          title={t('partners.emptyProfileTitle')}
+          body={t('partners.emptyProfileBody')}
+        />
+      )}
 
       {/* Location controls & filters */}
       <section className="hc-surface bento-white rounded-[22px] border p-4 space-y-4">
@@ -268,6 +304,38 @@ export function PartnersPage() {
           </div>
         </div>
       </section>
+
+      {/* NBFC-MFI Rate Transparency Callout */}
+      {showNbfcCallout && (
+        <div className="hc-surface flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" strokeWidth={1.75} aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">{t('partners.nbfcRateTitle')}</p>
+            <p>
+              {t('partners.nbfcRateBody')}{' '}
+              <a
+                href={OFFICIAL_SOURCES.dosjeFaq}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-semibold underline decoration-amber-400 underline-offset-2 hover:text-amber-800"
+              >
+                <span>DoSJE FAQ</span>
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Post-Partner Action Timeline + .ics download */}
+      {selectedPartner && (
+        <NextStepsTimeline
+          partner={selectedPartner}
+          scheme={rec.scheme}
+          loanAmount={rec.loanAmount}
+          moratoriumMode={config.defaultMoratoriumMode}
+        />
+      )}
 
       {/* Lazy-loaded Leaflet Map */}
       <Suspense

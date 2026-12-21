@@ -221,7 +221,7 @@
     },
     "education": {
       "name": "Educational Loan Scheme",
-      "description": "Higher education loan track. Interest rate (6.5%–15%) and moratorium (3–12 mo) are configurable assumptions."
+      "description": "Up to ₹40,00,000 or 90% of course fee (whichever is less) at 6.5% p.a. with up to 12 years repayment. Default moratorium (course period + 1 yr) is configurable."
     }
   },
   "projectTypes": {
@@ -268,7 +268,7 @@
     "eduInstitutionPlaceholder": "e.g., State Polytechnic College",
     "eduDurationLabel": "Course duration (months)",
     "eduAdmissionLabel": "Do you have confirmed admission?",
-    "eduAssumedBanner": "Note: Educational Loan terms (rate, tenure, moratorium, cap) are configurable assumptions and clearly tagged as such.",
+    "eduAssumedBanner": "Core Educational Loan terms (up to ₹40,00,000 or 90% fee, 6.5% p.a., 12 yr repayment) follow 2026 NSFDC rules. Default moratorium (course period + 1 yr) is editable in the calculator.",
     "incomeLabel": "Annual family income (₹)",
     "incomeHint": "Official scheme income limit is {{limit}} per year.",
     "incomeSkippedBanner": "Income sharing is off in Consent. You can still continue, or re-enable it on the Consent screen.",
@@ -300,7 +300,13 @@
     "lakhUnit": "lakh",
     "croreUnit": "crore",
     "capLedgerLine": "Estimated loan {{loan}} · Min. margin {{margin}}",
-    "reviewEmpty": "Not entered"
+    "reviewEmpty": "Not entered",
+    "newApplicantBtn": "New Applicant",
+    "newApplicantToast": "Cleared applicant profile for a new walk-in. Consent & audit log kept intact.",
+    "monthlyIncomeLabel": "Monthly Family Income (₹)",
+    "switchToMonthly": "Enter monthly instead",
+    "switchToAnnual": "Enter annual instead",
+    "monthlyEquivalentLine": "{{monthly}}/mo = {{annual}}/yr"
   },
   "chat": {
     "title": "Conversational Mode",
@@ -388,7 +394,7 @@
     "enableConsent": "Turn on skipped consent toggles on the Consent screen to raise your readiness score to green."
   },
   "assumptions": {
-    "educationTerms": "Educational Loan rate, tenure, moratorium, and cap are configurable assumptions (the statement lists only ranges of 6.5%–15% and 3–12 months).",
+    "educationTerms": "Educational Loan core terms (up to ₹40,00,000 or 90%, 6.5% p.a., 12 yr repayment) follow 2026 NSFDC norms; the default 48-month moratorium (36 mo course + 12 mo grace) is an editable assumption for EMI preview.",
     "affordabilityLimit": "Affordability warning ratio (default 40% EMI/monthly income) is an assumed financial wellness benchmark.",
     "moratoriumMode": "Whether moratorium interest is paid monthly (interest-only) or capitalized (accruing) is a configurable assumption.",
     "partnerNpaCutoff": "Partner NPA exclusion cutoff (default 8.0%) is an assumed filter threshold."
@@ -435,7 +441,8 @@
     "nextPartners": "Find Channel Partners",
     "nextChecklist": "Checklist & PDF",
     "applySuggestion": "Apply suggestion",
-    "noProfileYet": "No profile entered yet. Load a sample person or start the Guided Form."
+    "noProfileYet": "No profile entered yet. Load a sample person or start the Guided Form.",
+    "quarterlyLine": "Est. quarterly instalment: {{amount}}"
   },
   "calculator": {
     "title": "EMI & Financial Calculator",
@@ -532,7 +539,14 @@
     "reasonRadius": "Distance {{distance}} km exceeds {{radius}} km radius",
     "noEligible": "No eligible partners match the current filter. Try toggling another partner type or inspecting excluded partners.",
     "radiusToggle": "Limit to {{km}} km radius",
-    "mapHint": "Map tiles © OpenStreetMap contributors. Partners shown are synthetic demo locations."
+    "mapHint": "Map tiles © OpenStreetMap contributors. Partners shown are synthetic demo locations.",
+    "normOverduesLabel": "No active overdues to NSFDC:",
+    "normNpaLabel": "NPA > {{pct}}% cutoff:",
+    "scaExplainShort": "What is an SCA?",
+    "nbfcRateTitle": "NBFC-MFI Route Rate Note (15% p.a.)",
+    "nbfcRateBody": "Under NSFDC’s Aajeevika Micro-Finance Yojana (NBFC-MFI route), the official beneficiary interest rate is 15% p.a., compared to 6.5% p.a. via State Channelizing Agencies (SCAs).",
+    "emptyProfileTitle": "No applicant profile loaded yet",
+    "emptyProfileBody": "Load a sample profile or start the guided form to match partners specifically to your loan scheme and district."
   },
   "checklist": {
     "title": "Document Checklist & PDF Summary",
@@ -556,7 +570,17 @@
       "photos": "Passport-size photographs",
       "admission": "Confirmed admission letter & fee structure from institution",
       "marksheets": "Previous academic marksheets & entrance scorecard"
-    }
+    },
+    "emptyTitle": "Ready to build your document checklist?",
+    "emptyBody": "Load a sample profile or fill out the guided form so we can tailor the checklist and PDF summary to your matched scheme.",
+    "trapsTitle": "Before You Submit — Avoid Common Rejections",
+    "trap1Title": "1. Exact Name Match Across All Documents",
+    "trap1Body": "Ensure your full name spelling matches identically across Aadhaar Card, Caste Certificate, Income Certificate, and Bank Passbook. Even small mismatches cause delays.",
+    "trap2Title": "2. Confirm the Updated ₹5,00,000 Income Ceiling",
+    "trap2Body": "The official NSFDC annual family income ceiling (rural & urban) was raised to ₹5,00,000 on 7 Jan 2026. If an office quotes the older ₹3,00,000 limit, show the official notice:",
+    "trap3Title": "3. Use Official Filing Channels Only",
+    "trap3Body": "Online applications run through your District SCA office or the official PM-SURAJ portal:",
+    "helplineLabel": "NSFDC Toll-Free Helpline"
   },
   "audit": {
     "title": "Tamper-Evident Audit Log",
@@ -569,7 +593,7 @@
     "exportBtn": "Export JSON",
     "chainValid": "Chain Verified: All {{count}} entries are intact and correctly linked.",
     "chainBroken": "Tamper Detected! Chain broken at entry #{{index}}: {{reason}}",
-    "empty": "No audit entries yet. Save consent, load a persona, or submit a dispute to create your first SHA-256 chained record.",
+    "empty": "Save consent, load a sample profile, or complete the guided form to begin recording SHA-256 hash-chained events in your browser.",
     "entryIndex": "Entry #{{index}}",
     "prevHash": "Previous Hash",
     "hash": "Entry Hash",
@@ -584,7 +608,8 @@
       "dispute_submitted": "Dispute Submitted",
       "config_updated": "Config Updated",
       "config_reset": "Config Reset to Defaults"
-    }
+    },
+    "emptyTitle": "No audit events recorded yet"
   },
   "learn": {
     "title": "Glossary & Help FAQ",
@@ -729,5 +754,68 @@
       "docs_pending": "Docs Pending",
       "ineligible": "Ineligible"
     }
+  },
+  "hints": {
+    "ariaExplain": "Explain {{term}}",
+    "moratorium": {
+      "title": "Moratorium Period",
+      "body": "An initial grace window before full principal repayments begin. Depending on the scheme and mode, you either pay interest-only during this period or interest accrues until repayment starts."
+    },
+    "marginMoney": {
+      "title": "Margin Money",
+      "body": "The minimum share of the total project or course cost (usually 10%) that you contribute from your own savings. The loan covers up to 90%, subject to the scheme cap."
+    },
+    "reducingBalance": {
+      "title": "Reducing Balance EMI",
+      "body": "Interest is calculated each month only on the remaining unpaid loan balance—not the original full loan amount—so your interest share drops over time."
+    },
+    "npa": {
+      "title": "NPA (Non-Performing Asset)",
+      "body": "The share of a lender’s loans where repayments have been overdue for 90+ days. Lower NPA generally indicates a healthier, active channel partner."
+    },
+    "sca": {
+      "title": "SCA (State Channelizing Agency)",
+      "body": "State-level government agencies authorized by NSFDC to process and disburse concessional Micro Finance, Term Loan, and Educational Loan schemes (e.g., 6.5% p.a. for Micro Finance)."
+    }
+  },
+  "emptyState": {
+    "loadSample": "Load Sample Profile",
+    "sampleLoaded": "Sample profile loaded — explore live results below."
+  },
+  "informal": {
+    "title": "Informal Loan vs This Scheme",
+    "subtitle": "Same {{amount}} loan over {{months}} months compared against typical informal credit.",
+    "sliderLabel": "Informal Interest Rate",
+    "helperNote": "Informal village/market credit in India typically runs 24%–60% p.a.",
+    "moneylenderLabel": "Informal Moneylender",
+    "monthlyEmi": "Monthly EMI",
+    "totalInterest": "Total Interest",
+    "savingsLabel": "Interest Saved With This Scheme",
+    "youSaveTotal": "You Save {{amount}} in Total Interest",
+    "monthlySavings": "≈ {{amount}} lower EMI / mo"
+  },
+  "timeline": {
+    "title": "What Happens Next",
+    "subtitle": "Estimated 4-step action timeline with {{partner}}",
+    "downloadIcs": "Download Repayment Calendar (.ics)",
+    "downloaded": "Repayment calendar (.ics) downloaded.",
+    "step1Title": "Prepare & Match Documents",
+    "step1Body": "Check identical name spelling across Aadhaar, Caste Certificate, Income Certificate, and Bank Passbook (+3 day reminder).",
+    "step2Title": "Submit Application",
+    "step2Body": "Visit {{partner}} ({{phone}}) with your document folder or apply online via the PM-SURAJ portal (+7 day reminder).",
+    "step3Title": "Verification & Moratorium Period",
+    "step3Body": "Track sanction and the {{months}}-month moratorium window under {{scheme}} before full instalments begin.",
+    "step4Title": "Repayment Schedule Starts",
+    "step4BodyQuarterly": "Estimated first quarterly instalment: {{quarterly}} (≈ {{monthly}}/mo). Confirm final dates on your sanction letter.",
+    "step4BodyMonthly": "Estimated first monthly EMI: {{monthly}}. Confirm final dates on your sanction letter.",
+    "step4BodyNoLoan": "Complete eligibility details in the form to calculate exact instalment amounts.",
+    "calendarNote": "Imports directly into Google Calendar, Apple Calendar, or Outlook. Dates are estimates starting from today."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or may have moved. Use the shortcuts below to continue checking eligibility.",
+    "goHome": "Go to Home",
+    "checkEligibility": "Check Eligibility",
+    "openCalculator": "Open Calculator"
   }
 }

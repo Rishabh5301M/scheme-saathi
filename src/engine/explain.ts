@@ -10,6 +10,8 @@ export function buildExplanationTrace(recommendation: RecommendationResult): Exp
     detailKey: rule.messageKey,
     detailParams: rule.messageParams,
     source: rule.source,
+    sourceUrl: rule.sourceUrl,
+    sourceLabel: rule.sourceLabel,
   }));
 
   if (recommendation.scheme) {
@@ -30,6 +32,8 @@ export function buildExplanationTrace(recommendation: RecommendationResult): Exp
         cap: formatINR(recommendation.scheme.loanCap),
       },
       source: recommendation.scheme.source,
+      sourceUrl: recommendation.scheme.sourceUrl,
+      sourceLabel: recommendation.scheme.sourceLabel,
     });
   } else if (recommendation.outcome === 'not_covered') {
     steps.push({

@@ -60,6 +60,7 @@ export interface AppState {
   setConsentScope: (scope: keyof ConsentScopes, value: boolean) => void;
   saveConsent: (scopes: ConsentScopes) => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => void;
+  resetApplicantProfile: () => void;
   setWizardStep: (step: number) => void;
   loadPersonaProfile: (profile: Profile, personaLabel: string) => Promise<void>;
   setSelectedPartner: (partnerId: string | null) => void;
@@ -154,6 +155,14 @@ export const useAppStore = create<AppState>()(
             ...patch,
           },
         })),
+
+      resetApplicantProfile: () =>
+        set({
+          profile: { ...INITIAL_PROFILE },
+          wizardStep: 0,
+          selectedPartnerId: null,
+          checkedDocs: {},
+        }),
 
       setWizardStep: (step) => set({ wizardStep: Math.max(0, Math.min(4, step)) }),
 

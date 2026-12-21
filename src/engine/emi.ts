@@ -3,6 +3,7 @@ import type {
   AmortizationRow,
   AppConfig,
   EmiScheduleResult,
+  InformalLoanComparison,
   MoratoriumMode,
   PrepaymentResult,
   QuarterlyAmortizationRow,
@@ -358,6 +359,78 @@ export function scheduleToCsv(result: EmiScheduleResult): string {
     '0.00',
   ];
   return [header, ...rows, footer].map((cols) => cols.join(',')).join('\n');
+}
+
+export function getQuarterlyInstalment(result: EmiScheduleResult): number {
+  if (result.principal <= 0) return 0;
+  // Find the first full quarter entirely inside the repayment phase
+  const firstRepaymentStart = result.moratoriumMonths + 1;
+  const fullQuarter = result.quarterlySchedule.find((q) => {
+    const firstMonthIdx = (q.quarter - 1) * 3 + 1;
+    const lastMonthIdx = firstMonthIdx + 2;
+    return firstMonthIdx >= firstRepaymentStart && lastMonthIdx <= result.tenureMonths;
+  });
+  if (fullQuarter) {
+    return round2(fullQuarter.totalPayment);
+  }
+  return round2(result.monthlyEmi * 3);
+}
+
+export function compareWithInformalLoan(params: {
+  principal: number;
+  tenureMonths: number;
+  schemeRate: number;
+  schemeMonthlyEmi: number;
+  schemeTotalInterest: number;
+  informalAnnualRate: number;
+  moratoriumMonths?: number;
+  moratoriumMode?: MoratoriumMode;
+}): InformalLoanComparison {
+  const principal = Math.max(0, Math.round(params.principal));
+  const tenureMonths = Math.max(1, Math.round(params.tenureMonths));
+  const moratoriumMonths = Math.max(0, Math.min(Math.round(params.moratoriumMonths ?? 0), tenureMonths - 1));
+  const moratoriumMode: MoratoriumMode = params.moratoriumMode ?? 'interest-only';
+  const informalRate = Math.max(0, params.informalAnnualRate);
+
+  if (principal <= 0) {
+    return {
+      principal: 0,
+      tenureMonths,
+      moratoriumMonths,
+      schemeRate: params.schemeRate,
+      schemeMonthlyEmi: 0,
+      schemeTotalInterest: 0,
+      informalRate,
+      informalMonthlyEmi: 0,
+      informalTotalInterest: 0,
+      informalTotalPayable: 0,
+      interestSaved: 0,
+      monthlyDifference: 0,
+    };
+  }
+
+  const informalSchedule = buildAmortizationSchedule({
+    principal,
+    annualRate: informalRate,
+    tenureMonths,
+    moratoriumMonths,
+    moratoriumMode,
+  });
+
+  return {
+    principal,
+    tenureMonths,
+    moratoriumMonths,
+    schemeRate: params.schemeRate,
+    schemeMonthlyEmi: round2(params.schemeMonthlyEmi),
+    schemeTotalInterest: round2(params.schemeTotalInterest),
+    informalRate,
+    informalMonthlyEmi: informalSchedule.monthlyEmi,
+    informalTotalInterest: informalSchedule.totalInterest,
+    informalTotalPayable: informalSchedule.totalPayable,
+    interestSaved: Math.max(0, round2(informalSchedule.totalInterest - params.schemeTotalInterest)),
+    monthlyDifference: Math.max(0, round2(informalSchedule.monthlyEmi - params.schemeMonthlyEmi)),
+  };
 }
 
 function round2(n: number): number {

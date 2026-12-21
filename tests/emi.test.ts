@@ -6,6 +6,8 @@ import {
   buildAmortizationSchedule,
   checkAffordability,
   clampMarginMoney,
+  compareWithInformalLoan,
+  getQuarterlyInstalment,
   reverseFromSavings,
   reverseFromTargetEmi,
   scheduleToCsv,
@@ -169,5 +171,42 @@ describe('EMI and amortization engine', () => {
 
     // Also verify upward clamping when margin is below 10%
     expect(clampMarginMoney(200000, 5000, DEFAULT_CONFIG.minMarginShare)).toBe(20000);
+  });
+
+  it('computes quarterly repayment instalment from full repayment-phase quarter', () => {
+    const res = buildAmortizationSchedule({
+      principal: 125000,
+      annualRate: 6.5,
+      tenureMonths: 36,
+      moratoriumMonths: 3,
+      moratoriumMode: 'interest-only',
+    });
+    const quarterly = getQuarterlyInstalment(res);
+    expect(quarterly).toBeGreaterThan(res.monthlyEmi * 2.95);
+    expect(quarterly).toBeLessThan(res.monthlyEmi * 3.05);
+  });
+
+  it('compares concessional scheme against informal moneylender loan', () => {
+    const base = buildAmortizationSchedule({
+      principal: 125000,
+      annualRate: 6.5,
+      tenureMonths: 36,
+      moratoriumMonths: 3,
+      moratoriumMode: 'interest-only',
+    });
+    const cmp = compareWithInformalLoan({
+      principal: 125000,
+      tenureMonths: 36,
+      schemeRate: 6.5,
+      schemeMonthlyEmi: base.monthlyEmi,
+      schemeTotalInterest: base.totalInterest,
+      informalAnnualRate: 36,
+      moratoriumMonths: 3,
+      moratoriumMode: 'interest-only',
+    });
+    expect(cmp.informalMonthlyEmi).toBeGreaterThan(cmp.schemeMonthlyEmi);
+    expect(cmp.informalTotalInterest).toBeGreaterThan(cmp.schemeTotalInterest);
+    expect(cmp.interestSaved).toBeGreaterThan(40000);
+    expect(cmp.monthlyDifference).toBeGreaterThan(1000);
   });
 });

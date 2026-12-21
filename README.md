@@ -2,6 +2,12 @@
 
 > **Live App:** https://scheme-saathi-bice-chi.vercel.app
 
+> **Test in 60 Seconds (Judge Quickstart):**
+> 1. Pick any sample persona on `/` (e.g., **Street Food Vendor** for Micro Finance cap math `₹1,40,000 → ₹1,25,000`).
+> 2. Inspect the linked **Official rule** trace, quarterly instalment, and **Informal Loan vs This Scheme** savings slider on `/result`.
+> 3. Click **"This looks wrong"** on the Income rule, change the value, and watch instant Before vs After recomputation.
+> 4. Open **Audit Log** (`/audit`) to verify the SHA-256 hash chain and run **"Simulate Tamper (Demo)"** to watch verification catch it.
+
 > **“People who need concessional credit the most shouldn't need a middleman to know what they qualify for.”**
 
 SchemeSaathi is a free, mobile-first, multilingual web app that helps entrepreneurs and students discover which concessional loan scheme fits them, inspect every rule behind the match, calculate exact reducing-balance EMIs with moratorium handling, locate healthy channel partners, dispute incorrect inputs, and export a 1-page PDF summary—in under five minutes. No sign-up, no tracking, and no backend: your financial details stay private in your browser.
@@ -48,15 +54,19 @@ SchemeSaathi adds a **consent-first, explainable, and tamper-evident** layer rig
 
 | Parameter | Current Default | Status Tag |
 | --- | --- | --- |
-| Annual family income limit | `<= ₹5,00,000` | Official rule |
-| Loan share / Borrower margin | Up to `90%` loan / at least `10%` margin | Official rule |
-| Micro Finance Scheme | Cost `<= ₹1,40,000`, loan `Math.min(cost * 0.9, 125000)`, `6.5%` p.a., `36` mo (incl. `3` mo moratorium) | Official rule |
-| Term Loan Scheme | `₹1,40,000 < cost <= ₹50,00,000`, loan `Math.min(cost * 0.9, 4500000)`, `8.0%` p.a., `84` mo (incl. `6` mo moratorium) | Official rule |
+| Annual family income limit | `<= ₹5,00,000` (rural & urban, eff. 7 Jan 2026) | [Official rule](https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2223171&reg=3&lang=1) |
+| Loan share / Borrower margin | Up to `90%` loan / at least `10%` margin | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/) |
+| Micro Finance Scheme (via SCAs) | Cost `<= ₹1,40,000`, loan `Math.min(cost * 0.9, 125000)`, `6.5%` p.a., `36` mo (incl. `3` mo moratorium, quarterly) | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/) |
+| Aajeevika Micro-Finance (NBFC-MFI) | Beneficiary interest rate `15.0%` p.a. | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/) |
+| Term Loan Scheme | `₹1,40,000 < cost <= ₹50,00,000`, loan `Math.min(cost * 0.9, 4500000)`, `8.0%` p.a., `84` mo (incl. `6` mo moratorium; `12` mo plantation/construction) | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/) |
 | Above `₹50,00,000` | Clear "Not Covered" outcome | Official rule |
-| Educational Loan Scheme | Rate `7.5%` (range `6.5%–15%`), `84` mo tenure, `6` mo moratorium (range `3–12` mo), cap `₹15,00,000` | Assumption |
+| Educational Loan Scheme (core terms) | Up to `₹40,00,000` or `90%` of course fee (whichever is less), `6.5%` p.a., repayment up to `12` years (`144` mo) | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/) |
+| Educational Loan moratorium default | `48` mo (assumes `36` mo course + `12` mo grace; editable in calculator) | Assumption |
+| Partner active overdues norm | No active overdues to NSFDC | [Official rule](https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/) |
+| Partner NPA exclusion cutoff | `> 8.0%` NPA | Assumption |
 | Affordability EMI/income limit | `40%` of monthly household income | Assumption |
-| Partner NPA exclusion cutoff | `> 8.0%` (plus `hasOverdues === true`) | Assumption |
 | Default moratorium interest mode | `interest-only` (toggleable to `accruing`) | Assumption |
+| Informal moneylender comparison | Default `36%` p.a. (range `18%–60%` p.a.) | Assumption |
 | Document checklist | Typical checklist — confirm with partner | Assumption |
 
 All parameters live in `src/config.ts` and `src/data/schemes.json` and can be live-edited at `/officer`.
@@ -111,6 +121,7 @@ schemesaathi/
 │   │   ├── recommend.ts
 │   │   ├── explain.ts
 │   │   ├── emi.ts
+│   │   ├── calendar.ts           # RFC 5545 .ics repayment planner export
 │   │   ├── routing.ts
 │   │   └── audit.ts
 │   ├── i18n/                 # en.json, hi.json, mr.json + index.ts

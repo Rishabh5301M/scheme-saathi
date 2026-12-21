@@ -175,7 +175,10 @@ describe('Eligibility and scheme recommendation engine', () => {
     );
 
     expect(edu.outcome).toBe('education');
-    expect(edu.scheme?.source).toBe('assumption');
+    expect(edu.scheme?.source).toBe('official');
+    expect(edu.scheme?.annualRate).toBe(6.5);
+    expect(edu.scheme?.loanCap).toBe(4000000);
+    expect(edu.scheme?.tenureMonths).toBe(144);
     expect(edu.assumptionsUsed).toContain('assumptions.educationTerms');
     const trace = buildExplanationTrace(edu);
     expect(trace.length).toBeGreaterThanOrEqual(5);

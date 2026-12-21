@@ -9,6 +9,7 @@ import {
   LocateFixed,
   MessageSquare,
   Milk,
+  RotateCcw,
   Scissors,
   ShoppingBag,
   Sprout,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { INDIAN_STATES_DISTRICTS, PIN_COORDINATES } from '../config';
+import { INDIAN_STATES_DISTRICTS, OFFICIAL_SOURCES, PIN_COORDINATES } from '../config';
 import { formatINR, parseNumericInput } from '../engine/format';
 import { calculateLoanBreakdown, recommendScheme } from '../engine/recommend';
 import { resolveRawScheme } from '../engine/eligibility';
@@ -67,11 +68,16 @@ export function WizardPage() {
   const config = useAppStore((s) => s.config);
   const schemes = useAppStore((s) => s.schemes);
   const appendAudit = useAppStore((s) => s.appendAudit);
+  const resetApplicantProfile = useAppStore((s) => s.resetApplicantProfile);
   const showToast = useAppStore((s) => s.showToast);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [pinDraft, setPinDraft] = useState(profile.pinCode ?? '');
+  const [incomeMonthlyMode, setIncomeMonthlyMode] = useState(false);
+  const [monthlyDraft, setMonthlyDraft] = useState<string>(() =>
+    profile.annualFamilyIncome ? String(Math.round(profile.annualFamilyIncome / 12)) : '',
+  );
 
   const stepLabels = [
     t('wizard.steps.purpose'),
@@ -205,13 +211,30 @@ export function WizardPage() {
           </h1>
           <p className="mt-1 text-sm text-ink-secondary">{t('wizard.subtitle')}</p>
         </div>
-        <Link
-          to="/chat"
-          className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-card px-3.5 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary"
-        >
-          <MessageSquare className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-          <span>{t('wizard.switchToChat')}</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              resetApplicantProfile();
+              setMonthlyDraft('');
+              setPinDraft('');
+              setIncomeMonthlyMode(false);
+              setErrorMsg(null);
+              showToast(t('wizard.newApplicantToast'));
+            }}
+            className="tap-target inline-flex items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:border-brand-600 hover:bg-paper-raised hover:text-ink-primary"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} />
+            <span>{t('wizard.newApplicantBtn')}</span>
+          </button>
+          <Link
+            to="/chat"
+            className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-card px-3.5 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary"
+          >
+            <MessageSquare className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
+            <span>{t('wizard.switchToChat')}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Stepped Ledger Progress Rail */}
@@ -326,7 +349,11 @@ export function WizardPage() {
                   <span className="text-base font-medium text-ink-primary">
                     {t('wizard.purposeEducation')}
                   </span>
-                  <SourceBadge source="assumption" />
+                  <SourceBadge
+                    source="official"
+                    sourceUrl={OFFICIAL_SOURCES.dosjeNsfdc}
+                    sourceLabel="DoSJE NSFDC Schemes"
+                  />
                 </div>
                 <span className="mt-1 text-xs leading-relaxed text-ink-secondary">
                   {t('wizard.purposeEducationDesc')}
@@ -683,32 +710,85 @@ export function WizardPage() {
             )}
 
             <div>
-              <label htmlFor="income-input" className="block text-sm font-medium text-ink-primary">
-                {t('wizard.incomeLabel')}
-              </label>
-              <div className="mt-1.5 flex gap-2">
-                <input
-                  id="income-input"
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="income-input" className="block text-sm font-medium text-ink-primary">
+                  {incomeMonthlyMode ? t('wizard.monthlyIncomeLabel') : t('wizard.incomeLabel')}
+                </label>
+                <button
+                  type="button"
                   disabled={!consent.scopes.income}
-                  value={profile.annualFamilyIncome ?? ''}
-                  onChange={(e) =>
-                    updateProfile({ annualFamilyIncome: parseNumericInput(e.target.value) })
-                  }
-                  className={NUMERIC_INPUT_CLS}
-                  placeholder="e.g. 2,40,000"
-                />
+                  onClick={() => {
+                    const nextMode = !incomeMonthlyMode;
+                    setIncomeMonthlyMode(nextMode);
+                    if (nextMode && profile.annualFamilyIncome) {
+                      setMonthlyDraft(String(Math.round(profile.annualFamilyIncome / 12)));
+                    }
+                  }}
+                  className="inline-flex min-h-[32px] items-center rounded-md border border-brand-200 bg-brand-50 px-2.5 text-xs font-medium text-brand-800 transition-colors hover:bg-brand-100 disabled:opacity-50"
+                >
+                  {incomeMonthlyMode
+                    ? t('wizard.switchToAnnual')
+                    : t('wizard.switchToMonthly')}
+                </button>
+              </div>
+              <div className="mt-1.5 flex gap-2">
+                {incomeMonthlyMode ? (
+                  <input
+                    id="income-input"
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    disabled={!consent.scopes.income}
+                    value={monthlyDraft}
+                    onChange={(e) => {
+                      setMonthlyDraft(e.target.value);
+                      const monthly = parseNumericInput(e.target.value);
+                      updateProfile({
+                        annualFamilyIncome: monthly !== undefined ? monthly * 12 : undefined,
+                      });
+                    }}
+                    className={NUMERIC_INPUT_CLS}
+                    placeholder="e.g. 20,000"
+                  />
+                ) : (
+                  <input
+                    id="income-input"
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    disabled={!consent.scopes.income}
+                    value={profile.annualFamilyIncome ?? ''}
+                    onChange={(e) => {
+                      const annual = parseNumericInput(e.target.value);
+                      updateProfile({ annualFamilyIncome: annual });
+                      setMonthlyDraft(annual ? String(Math.round(annual / 12)) : '');
+                    }}
+                    className={NUMERIC_INPUT_CLS}
+                    placeholder="e.g. 2,40,000"
+                  />
+                )}
                 <VoiceInputButton
                   mode="number"
                   onValue={() => {}}
-                  onNumber={(num) => updateProfile({ annualFamilyIncome: num })}
+                  onNumber={(num) => {
+                    if (incomeMonthlyMode) {
+                      setMonthlyDraft(String(num));
+                      updateProfile({ annualFamilyIncome: num * 12 });
+                    } else {
+                      updateProfile({ annualFamilyIncome: num });
+                      setMonthlyDraft(String(Math.round(num / 12)));
+                    }
+                  }}
                 />
               </div>
               {profile.annualFamilyIncome !== undefined && profile.annualFamilyIncome > 0 && (
                 <p className="mt-2 border-l-2 border-brand-600 pl-3 font-mono text-xs font-medium text-ink-primary tabular-nums">
-                  {formatIndianWords(profile.annualFamilyIncome, lakhUnit, croreUnit)}
+                  {incomeMonthlyMode
+                    ? t('wizard.monthlyEquivalentLine', {
+                        monthly: formatINR(parseNumericInput(monthlyDraft) ?? Math.round(profile.annualFamilyIncome / 12)),
+                        annual: formatINR(profile.annualFamilyIncome),
+                      })
+                    : formatIndianWords(profile.annualFamilyIncome, lakhUnit, croreUnit)}
                 </p>
               )}
               <p className="mt-1.5 text-xs text-ink-muted">

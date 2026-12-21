@@ -1,5 +1,17 @@
 import type { AppConfig } from './engine/types';
 
+export const OFFICIAL_SOURCES = {
+  dosjeFaq:
+    'https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/',
+  dosjeNsfdc:
+    'https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/',
+  pibIncome2026:
+    'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2223171&reg=3&lang=1',
+  pmSuraj: 'https://pmsuraj.dosje.gov.in',
+  nsfdcHelpline: '1800-11-0396',
+  nbfcMfiMicroRatePct: 15.0,
+} as const;
+
 export const DEFAULT_CONFIG: AppConfig = {
   incomeLimitAnnual: 500000,
   minMarginShare: 0.1,
@@ -10,11 +22,11 @@ export const DEFAULT_CONFIG: AppConfig = {
   partnerMaxNpaPct: 8.0,
   partnerSearchRadiusKm: 250,
   defaultMoratoriumMode: 'interest-only',
-  defaultEducationRatePct: 7.5,
-  defaultEducationMoratoriumMonths: 6,
-  defaultEducationTenureMonths: 84,
-  defaultEducationLoanCap: 1500000,
-  defaultEducationCostCeiling: 2000000,
+  defaultEducationRatePct: 6.5,
+  defaultEducationMoratoriumMonths: 48,
+  defaultEducationTenureMonths: 144,
+  defaultEducationLoanCap: 4000000,
+  defaultEducationCostCeiling: 4500000,
   sourceTags: {
     incomeLimitAnnual: 'official',
     minMarginShare: 'official',
@@ -24,7 +36,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     affordabilityEmiRatio: 'assumption',
     partnerMaxNpaPct: 'assumption',
     defaultMoratoriumMode: 'assumption',
-    educationTerms: 'assumption',
+    educationTerms: 'official',
   },
 };
 

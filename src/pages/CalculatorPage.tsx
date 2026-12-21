@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { AlertTriangle, CheckCircle2, Download } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, ExternalLink, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Area,
@@ -13,10 +13,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { OFFICIAL_SOURCES } from '../config';
+import partnersData from '../data/partners.json';
 import {
   buildAmortizationSchedule,
   checkAffordability,
   clampMarginMoney,
+  getQuarterlyInstalment,
   reverseFromSavings,
   reverseFromTargetEmi,
   scheduleToCsv,
@@ -24,10 +27,14 @@ import {
 } from '../engine/emi';
 import { formatCompactINR, formatINR, parseNumericInput } from '../engine/format';
 import { calculateLoanBreakdown, recommendScheme } from '../engine/recommend';
-import type { MoratoriumMode } from '../engine/types';
+import type { MoratoriumMode, Partner } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
 import { AffordabilityArcGauge } from '../components/common/AffordabilityArcGauge';
+import { HintPopover } from '../components/common/HintPopover';
+import { InformalLoanCard } from '../components/common/InformalLoanCard';
 import { SourceBadge } from '../components/common/SourceBadge';
+
+const allPartners = partnersData as Partner[];
 
 interface TooltipPayloadItem {
   name?: string;
@@ -77,6 +84,9 @@ export function CalculatorPage() {
   const updateProfile = useAppStore((s) => s.updateProfile);
   const config = useAppStore((s) => s.config);
   const schemes = useAppStore((s) => s.schemes);
+  const selectedPartnerId = useAppStore((s) => s.selectedPartnerId);
+
+  const selectedPartner = allPartners.find((p) => p.id === selectedPartnerId) ?? null;
 
   const initialCost = profile.projectCost ?? 140000;
   const [cost, setCost] = useState<number>(initialCost);
@@ -118,7 +128,13 @@ export function CalculatorPage() {
   );
 
   const activeScheme = activeRec.scheme;
-  const effectiveRate = purposeMode === 'education' ? eduRate : activeScheme?.annualRate ?? 6.5;
+  const isNbfcMicro = selectedPartner?.type === 'NBFC-MFI' && activeScheme?.id === 'micro';
+  const effectiveRate =
+    purposeMode === 'education'
+      ? eduRate
+      : isNbfcMicro
+        ? OFFICIAL_SOURCES.nbfcMfiMicroRatePct
+        : activeScheme?.annualRate ?? 6.5;
   const effectiveMoratorium =
     purposeMode === 'education' ? eduMoratorium : activeScheme?.moratoriumMonths ?? 3;
   const effectiveTenure = tenureOverride ?? activeScheme?.tenureMonths ?? 36;
@@ -149,6 +165,8 @@ export function CalculatorPage() {
       ),
     [schedule.monthlyEmi, profile.annualFamilyIncome, config.affordabilityEmiRatio],
   );
+
+  const quarterlyInstalment = useMemo(() => getQuarterlyInstalment(schedule), [schedule]);
 
   const prepayResult = useMemo(
     () => simulatePrepayment(schedule, prepayExtra, prepayMonth),
@@ -274,7 +292,13 @@ export function CalculatorPage() {
               {activeScheme ? t(activeScheme.nameKey) : t('result.outcomeNotCovered')}
             </strong>
           </span>
-          {activeScheme && <SourceBadge source={activeScheme.source} />}
+          {activeScheme && (
+            <SourceBadge
+              source={activeScheme.source}
+              sourceUrl={activeScheme.sourceUrl}
+              sourceLabel={activeScheme.sourceLabel}
+            />
+          )}
           {capHit && activeScheme && (
             <span className="rounded-[6px] border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 tabular-nums">
               {t('calculator.capApplied', { cap: formatINR(activeScheme.loanCap) })}
@@ -282,6 +306,28 @@ export function CalculatorPage() {
           )}
         </div>
       </div>
+
+      {/* NBFC-MFI Rate Transparency Callout */}
+      {isNbfcMicro && (
+        <div className="hc-surface flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" strokeWidth={1.75} aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">{t('partners.nbfcRateTitle')}</p>
+            <p>
+              {t('partners.nbfcRateBody')}{' '}
+              <a
+                href={OFFICIAL_SOURCES.dosjeFaq}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-semibold underline decoration-amber-400 underline-offset-2 hover:text-amber-800"
+              >
+                <span>DoSJE FAQ</span>
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Bento Sliders + KPI Grid + Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -334,8 +380,9 @@ export function CalculatorPage() {
           {/* Margin slider */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="calc-margin" className="text-sm font-medium text-ink-primary">
-                {t('calculator.marginMoney')}
+              <label htmlFor="calc-margin" className="inline-flex items-center gap-1 text-sm font-medium text-ink-primary">
+                <span>{t('calculator.marginMoney')}</span>
+                <HintPopover termKey="marginMoney" />
               </label>
               <span className="font-mono text-base font-semibold text-ink-primary tabular-nums">
                 {formatINR(safeMargin)}
@@ -378,16 +425,16 @@ export function CalculatorPage() {
               id="calc-tenure"
               type="range"
               min={12}
-              max={120}
+              max={purposeMode === 'education' ? 144 : 120}
               step={3}
               value={effectiveTenure}
-              style={rangeStyle(effectiveTenure, 12, 120)}
+              style={rangeStyle(effectiveTenure, 12, purposeMode === 'education' ? 144 : 120)}
               onChange={(e) => setTenureOverride(Number(e.target.value))}
               className="slider-passbook w-full"
             />
             <div className="flex items-center justify-between font-mono text-xs text-ink-muted tabular-nums">
               <span>12 {t('units.monthsShort')}</span>
-              <span>120 {t('units.monthsShort')}</span>
+              <span>{purposeMode === 'education' ? 144 : 120} {t('units.monthsShort')}</span>
             </div>
           </div>
 
@@ -428,10 +475,10 @@ export function CalculatorPage() {
                   id="edu-mor-slider"
                   type="range"
                   min={3}
-                  max={12}
-                  step={1}
+                  max={60}
+                  step={3}
                   value={eduMoratorium}
-                  style={rangeStyle(eduMoratorium, 3, 12)}
+                  style={rangeStyle(eduMoratorium, 3, 60)}
                   onChange={(e) => setEduMoratorium(Number(e.target.value))}
                   className="slider-passbook slider-amber w-full"
                 />
@@ -444,8 +491,9 @@ export function CalculatorPage() {
           {/* Moratorium mode toggle */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-ink-primary">
-                {t('calculator.moratoriumMode')}
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-ink-primary">
+                <span>{t('calculator.moratoriumMode')}</span>
+                <HintPopover termKey="moratorium" />
               </span>
               <SourceBadge source="assumption" />
             </div>
@@ -483,9 +531,15 @@ export function CalculatorPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {/* Signature Aurora (Indigo → Mint) bento Monthly EMI card */}
             <div className="hc-surface bento-aurora col-span-2 rounded-[20px] border p-5 sm:col-span-1">
-              <div className="text-xs font-medium text-ink-secondary">{t('calculator.monthlyEmi')}</div>
+              <div className="flex items-center gap-1 text-xs font-medium text-ink-secondary">
+                <span>{t('calculator.monthlyEmi')}</span>
+                <HintPopover termKey="reducingBalance" />
+              </div>
               <div className="mt-1.5 font-mono text-2xl font-semibold text-ink-primary tabular-nums sm:text-3xl">
                 {formatINR(schedule.monthlyEmi)}
+              </div>
+              <div className="mt-0.5 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                {t('result.quarterlyLine', { amount: formatINR(quarterlyInstalment) })}
               </div>
             </div>
             <div className="hc-surface bento-mint rounded-[20px] border p-5">
@@ -679,6 +733,20 @@ export function CalculatorPage() {
           </div>
         </section>
       </div>
+
+      {/* Informal Loan vs This Scheme Comparison */}
+      {activeScheme && breakdown.loanAmount > 0 && (
+        <InformalLoanCard
+          principal={breakdown.loanAmount}
+          tenureMonths={effectiveTenure}
+          schemeName={t(activeScheme.nameKey)}
+          schemeRate={effectiveRate}
+          schemeMonthlyEmi={schedule.monthlyEmi}
+          schemeTotalInterest={schedule.totalInterest}
+          moratoriumMonths={effectiveMoratorium}
+          moratoriumMode={moratoriumMode}
+        />
+      )}
 
       {/* Prepayment What-If + Reverse Calculators */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -885,7 +953,11 @@ export function CalculatorPage() {
               </td>
               {schemes.map((s) => (
                 <td key={s.id} className="px-3 py-3">
-                  <SourceBadge source={s.source} />
+                  <SourceBadge
+                    source={s.source}
+                    sourceUrl={s.sourceUrl}
+                    sourceLabel={s.sourceLabel}
+                  />
                 </td>
               ))}
             </tr>

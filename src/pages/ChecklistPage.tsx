@@ -1,20 +1,26 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckSquare,
   Copy,
+  ExternalLink,
   FileDown,
   MapPin,
+  Phone,
   Share2,
   Square,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { OFFICIAL_SOURCES } from '../config';
 import partnersData from '../data/partners.json';
 import { buildAmortizationSchedule } from '../engine/emi';
 import { formatINR } from '../engine/format';
 import { recommendScheme } from '../engine/recommend';
 import type { Partner } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
+import { EmptyStateCard } from '../components/common/EmptyStateCard';
+import { NextStepsTimeline } from '../components/common/NextStepsTimeline';
 
 const partners = partnersData as Partner[];
 
@@ -208,6 +214,66 @@ export function ChecklistPage() {
         {t('checklist.typicalNote')}
       </div>
 
+      {rec.outcome === 'incomplete' && (
+        <EmptyStateCard
+          title={t('checklist.emptyTitle')}
+          body={t('checklist.emptyBody')}
+        />
+      )}
+
+      {/* Before You Submit — Avoid Common Rejections */}
+      <section className="hc-surface bento-white space-y-3 rounded-[22px] border border-amber-200/80 p-5">
+        <div className="flex items-center gap-2 text-amber-900">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="text-base font-semibold">{t('checklist.trapsTitle')}</h2>
+        </div>
+        <ol className="space-y-2.5 text-xs leading-relaxed text-ink-secondary">
+          <li className="rounded-xl border border-paper-border bg-paper-base p-3">
+            <strong className="block text-ink-primary">{t('checklist.trap1Title')}</strong>
+            <span>{t('checklist.trap1Body')}</span>
+          </li>
+          <li className="rounded-xl border border-paper-border bg-paper-base p-3">
+            <strong className="block text-ink-primary">{t('checklist.trap2Title')}</strong>
+            <span>
+              {t('checklist.trap2Body')}{' '}
+              <a
+                href={OFFICIAL_SOURCES.pibIncome2026}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-semibold text-brand-700 underline decoration-brand-200 underline-offset-2"
+              >
+                <span>PIB Release (7 Jan 2026)</span>
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </span>
+          </li>
+          <li className="rounded-xl border border-paper-border bg-paper-base p-3">
+            <strong className="block text-ink-primary">{t('checklist.trap3Title')}</strong>
+            <span>
+              {t('checklist.trap3Body')}{' '}
+              <a
+                href={OFFICIAL_SOURCES.pmSuraj}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-semibold text-brand-700 underline decoration-brand-200 underline-offset-2"
+              >
+                <span>pmsuraj.dosje.gov.in</span>
+                <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </span>
+            <div className="mt-1.5 inline-flex items-center gap-1.5 font-mono font-semibold text-brand-800">
+              <Phone className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                {t('checklist.helplineLabel')}:{' '}
+                <a href={`tel:${OFFICIAL_SOURCES.nsfdcHelpline}`} className="underline">
+                  {OFFICIAL_SOURCES.nsfdcHelpline}
+                </a>
+              </span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
       {/* Selected Partner Summary */}
       <section className="hc-surface bento-indigo rounded-[20px] border p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
@@ -233,6 +299,17 @@ export function ChecklistPage() {
           <span>{t('checklist.choosePartner')}</span>
         </Link>
       </section>
+
+      {/* Compact Post-Partner Timeline + .ics download */}
+      {selectedPartner && (
+        <NextStepsTimeline
+          partner={selectedPartner}
+          scheme={rec.scheme}
+          loanAmount={rec.loanAmount}
+          moratoriumMode={config.defaultMoratoriumMode}
+          compact
+        />
+      )}
 
       {/* Progress & Checklist */}
       <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-4">

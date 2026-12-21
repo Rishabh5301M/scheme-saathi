@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   Calculator,
   CheckCircle2,
@@ -8,17 +7,21 @@ import {
   Edit3,
   HelpCircle,
   MapPin,
+  RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { buildAmortizationSchedule } from '../engine/emi';
+import { buildAmortizationSchedule, getQuarterlyInstalment } from '../engine/emi';
 import { buildExplanationTrace } from '../engine/explain';
 import { formatINR, parseNumericInput } from '../engine/format';
 import { formatFieldLabel, formatOutcomeLabel } from '../utils/labels';
 import { recommendScheme } from '../engine/recommend';
 import type { Profile, RuleResult } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
+import { EmptyStateCard } from '../components/common/EmptyStateCard';
+import { HintPopover } from '../components/common/HintPopover';
+import { InformalLoanCard } from '../components/common/InformalLoanCard';
 import { ReadAloudButton } from '../components/common/ReadAloudButton';
 import { SourceBadge } from '../components/common/SourceBadge';
 
@@ -41,8 +44,10 @@ interface BeforeAfterSnapshot {
 
 export function ResultPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const profile = useAppStore((s) => s.profile);
   const updateProfile = useAppStore((s) => s.updateProfile);
+  const resetApplicantProfile = useAppStore((s) => s.resetApplicantProfile);
   const consent = useAppStore((s) => s.consent);
   const config = useAppStore((s) => s.config);
   const schemes = useAppStore((s) => s.schemes);
@@ -69,6 +74,8 @@ export function ResultPage() {
       moratoriumMode: config.defaultMoratoriumMode,
     });
   }, [rec.scheme, rec.loanAmount, config.defaultMoratoriumMode]);
+
+  const quarterlyInstalment = emiPreview ? getQuarterlyInstalment(emiPreview) : 0;
 
   const readinessStyles = {
     green: 'border-emerald-300 bg-emerald-50 text-emerald-900',
@@ -205,10 +212,30 @@ export function ResultPage() {
             >
               {readinessLabel} • {t('result.readinessScore', { score: rec.readinessScore })}
             </span>
-            {rec.scheme && <SourceBadge source={rec.scheme.source} />}
+            {rec.scheme && (
+              <SourceBadge
+                source={rec.scheme.source}
+                sourceUrl={rec.scheme.sourceUrl}
+                sourceLabel={rec.scheme.sourceLabel}
+              />
+            )}
           </div>
         </div>
-        <ReadAloudButton text={readAloudText} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              resetApplicantProfile();
+              showToast(t('wizard.newApplicantToast'));
+              navigate('/start');
+            }}
+            className="tap-target inline-flex items-center gap-1.5 rounded-lg border border-paper-border bg-paper-card px-3.5 text-xs font-medium text-ink-secondary transition-colors hover:border-brand-600 hover:bg-paper-raised hover:text-ink-primary"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} />
+            <span>{t('wizard.newApplicantBtn')}</span>
+          </button>
+          <ReadAloudButton text={readAloudText} />
+        </div>
       </div>
 
       {/* Before vs After dispute banner */}
@@ -236,25 +263,10 @@ export function ResultPage() {
       {/* Main Scheme Result Card */}
       <section className="hc-surface bento-aurora rounded-[24px] border p-6">
         {rec.outcome === 'incomplete' && (
-          <div className="space-y-4 text-center py-4">
-            <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
-            <h2 className="text-xl font-bold text-slate-900">{t('result.outcomeIncomplete')}</h2>
-            <p className="mx-auto max-w-lg text-sm text-slate-600">{t('result.noProfileYet')}</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Link
-                to="/start"
-                className="tap-target inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white"
-              >
-                {t('landing.startForm')}
-              </Link>
-              <Link
-                to="/chat"
-                className="tap-target inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-5 py-2.5 text-sm font-bold text-brand-700"
-              >
-                {t('landing.startChat')}
-              </Link>
-            </div>
-          </div>
+          <EmptyStateCard
+            title={t('result.outcomeIncomplete')}
+            body={t('result.noProfileYet')}
+          />
         )}
 
         {rec.outcome === 'not_covered' && (
@@ -289,7 +301,11 @@ export function ResultPage() {
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">{t(rec.scheme.descriptionKey)}</p>
               </div>
-              <SourceBadge source={rec.scheme.source} />
+              <SourceBadge
+                source={rec.scheme.source}
+                sourceUrl={rec.scheme.sourceUrl}
+                sourceLabel={rec.scheme.sourceLabel}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -300,16 +316,27 @@ export function ResultPage() {
                 </div>
               </div>
               <div className="bento-indigo rounded-[20px] border p-4">
-                <div className="text-xs font-medium text-[#43389A]">{t('result.marginNeeded')}</div>
+                <div className="flex items-center gap-1 text-xs font-medium text-[#43389A]">
+                  <span>{t('result.marginNeeded')}</span>
+                  <HintPopover termKey="marginMoney" />
+                </div>
                 <div className="mt-1 font-mono text-2xl font-semibold text-[#2E2473] tabular-nums">
                   {formatINR(rec.marginRequired)}
                 </div>
               </div>
               <div className="bento-white rounded-[20px] border p-4">
-                <div className="text-xs font-medium text-slate-600">{t('result.estimatedEmi')}</div>
+                <div className="flex items-center gap-1 text-xs font-medium text-slate-600">
+                  <span>{t('result.estimatedEmi')}</span>
+                  <HintPopover termKey="reducingBalance" />
+                </div>
                 <div className="mt-1 font-mono text-2xl font-semibold text-brand-800 tabular-nums">
                   {emiPreview ? formatINR(emiPreview.monthlyEmi) : '—'}
                 </div>
+                {emiPreview && (
+                  <div className="mt-0.5 font-mono text-[11px] font-medium text-ink-muted tabular-nums">
+                    {t('result.quarterlyLine', { amount: formatINR(quarterlyInstalment) })}
+                  </div>
+                )}
               </div>
               <div className="bento-white rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.interestRate')}</div>
@@ -324,7 +351,10 @@ export function ResultPage() {
                 </div>
               </div>
               <div className="bento-white rounded-[20px] border p-4">
-                <div className="text-xs font-medium text-slate-600">{t('result.moratorium')}</div>
+                <div className="flex items-center gap-1 text-xs font-medium text-slate-600">
+                  <span>{t('result.moratorium')}</span>
+                  <HintPopover termKey="moratorium" />
+                </div>
                 <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
                   {t('result.months', { n: rec.scheme.moratoriumMonths })}
                 </div>
@@ -358,6 +388,20 @@ export function ResultPage() {
         )}
       </section>
 
+      {/* Informal Loan vs This Scheme Comparison */}
+      {rec.scheme && emiPreview && rec.outcome !== 'ineligible' && rec.outcome !== 'not_covered' && (
+        <InformalLoanCard
+          principal={rec.loanAmount}
+          tenureMonths={rec.scheme.tenureMonths}
+          schemeName={t(rec.scheme.nameKey)}
+          schemeRate={rec.scheme.annualRate}
+          schemeMonthlyEmi={emiPreview.monthlyEmi}
+          schemeTotalInterest={emiPreview.totalInterest}
+          moratoriumMonths={rec.scheme.moratoriumMonths}
+          moratoriumMode={config.defaultMoratoriumMode}
+        />
+      )}
+
       {/* Rule-by-rule check with "This looks wrong" dispute button */}
       <section className="space-y-3">
         <h2 className="text-xl font-bold text-slate-900">{t('result.ruleBreakdownTitle')}</h2>
@@ -386,7 +430,11 @@ export function ResultPage() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-border pt-2.5">
-                  <SourceBadge source={rule.source} />
+                  <SourceBadge
+                    source={rule.source}
+                    sourceUrl={rule.sourceUrl}
+                    sourceLabel={rule.sourceLabel}
+                  />
                   <button
                     type="button"
                     onClick={() => openDisputeForRule(rule)}

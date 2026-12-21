@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import L from 'leaflet';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PartnerEvaluation } from '../../engine/types';
@@ -14,11 +15,41 @@ interface PartnerMapProps {
   onSelect: (id: string) => void;
 }
 
-function RecenterMap({ center, zoom }: { center: [number, number]; zoom: number }) {
+function AutoFitMap({
+  center,
+  zoom,
+  eligible,
+  userCoords,
+}: {
+  center: [number, number];
+  zoom: number;
+  eligible: PartnerEvaluation[];
+  userCoords: { lat: number; lng: number } | null;
+}) {
   const map = useMap();
+  const pointsKey = `${userCoords ? `${userCoords.lat},${userCoords.lng}` : 'none'}|${eligible
+    .map((e) => e.partner.id)
+    .join(',')}`;
+
   useEffect(() => {
-    map.setView(center, zoom, { animate: true });
-  }, [map, center, zoom]);
+    const points: Array<[number, number]> = [];
+    if (userCoords) {
+      points.push([userCoords.lat, userCoords.lng]);
+    }
+    for (const item of eligible) {
+      points.push([item.partner.lat, item.partner.lng]);
+    }
+
+    if (points.length >= 2) {
+      const bounds = L.latLngBounds(points);
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 12, animate: true });
+    } else if (points.length === 1) {
+      map.flyTo(points[0], 11, { animate: true });
+    } else {
+      map.setView(center, zoom, { animate: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, pointsKey]);
   return null;
 }
 
@@ -35,7 +66,7 @@ export default function PartnerMap({
   return (
     <div className="h-[340px] w-full overflow-hidden rounded-2xl border border-surface-border shadow-sm sm:h-[400px]">
       <MapContainer center={center} zoom={zoom} scrollWheelZoom className="h-full w-full z-0">
-        <RecenterMap center={center} zoom={zoom} />
+        <AutoFitMap center={center} zoom={zoom} eligible={eligible} userCoords={userCoords} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

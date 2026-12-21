@@ -77,6 +77,8 @@ export interface Scheme {
   source: RuleSourceTag;
   rateSource: RuleSourceTag;
   moratoriumSource: RuleSourceTag;
+  sourceUrl?: string;
+  sourceLabel?: string;
   descriptionKey: string;
 }
 
@@ -151,6 +153,8 @@ export interface RuleResult {
   messageKey: string;
   messageParams: Record<string, string | number>;
   source: RuleSourceTag;
+  sourceUrl?: string;
+  sourceLabel?: string;
   inputField?: keyof Profile;
 }
 
@@ -250,6 +254,21 @@ export interface ReverseFromEmiResult {
   minMarginNeeded: number;
 }
 
+export interface InformalLoanComparison {
+  principal: number;
+  tenureMonths: number;
+  moratoriumMonths: number;
+  schemeRate: number;
+  schemeMonthlyEmi: number;
+  schemeTotalInterest: number;
+  informalRate: number;
+  informalMonthlyEmi: number;
+  informalTotalInterest: number;
+  informalTotalPayable: number;
+  interestSaved: number;
+  monthlyDifference: number;
+}
+
 export type AuditAction =
   | 'consent_granted'
   | 'consent_updated'
@@ -338,4 +357,6 @@ export interface ExplainTraceStep {
   detailKey: string;
   detailParams: Record<string, string | number>;
   source: RuleSourceTag;
+  sourceUrl?: string;
+  sourceLabel?: string;
 }

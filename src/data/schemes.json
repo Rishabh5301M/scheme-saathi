@@ -13,6 +13,8 @@
     "source": "official",
     "rateSource": "official",
     "moratoriumSource": "official",
+    "sourceUrl": "https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/",
+    "sourceLabel": "DoSJE NSFDC FAQ",
     "descriptionKey": "schemes.micro.description"
   },
   {
@@ -29,6 +31,8 @@
     "source": "official",
     "rateSource": "official",
     "moratoriumSource": "official",
+    "sourceUrl": "https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/",
+    "sourceLabel": "DoSJE NSFDC Schemes",
     "descriptionKey": "schemes.term.description"
   },
   {
@@ -36,19 +40,21 @@
     "nameKey": "schemes.education.name",
     "name": "Educational Loan Scheme",
     "minCost": 1,
-    "maxCost": 2000000,
+    "maxCost": 4500000,
     "loanShare": 0.9,
-    "loanCap": 1500000,
-    "annualRate": 7.5,
-    "tenureMonths": 84,
-    "moratoriumMonths": 6,
+    "loanCap": 4000000,
+    "annualRate": 6.5,
+    "tenureMonths": 144,
+    "moratoriumMonths": 48,
     "minRate": 6.5,
     "maxRate": 15.0,
     "minMoratoriumMonths": 3,
-    "maxMoratoriumMonths": 12,
-    "source": "assumption",
-    "rateSource": "assumption",
+    "maxMoratoriumMonths": 60,
+    "source": "official",
+    "rateSource": "official",
     "moratoriumSource": "assumption",
+    "sourceUrl": "https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/",
+    "sourceLabel": "DoSJE NSFDC Schemes",
     "descriptionKey": "schemes.education.description"
   }
 ]

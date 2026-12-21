@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { OFFICIAL_SOURCES } from '../config';
 import { formatINR } from '../engine/format';
 import { useAppStore } from '../store/useAppStore';
 import { SourceBadge } from '../components/common/SourceBadge';
@@ -12,31 +13,71 @@ export function AboutPage() {
   const term = schemes.find((s) => s.id === 'term');
   const edu = schemes.find((s) => s.id === 'education');
 
-  const rows = [
+  const rows: Array<{
+    param: string;
+    val: string;
+    source: 'official' | 'assumption';
+    sourceUrl?: string;
+    sourceLabel?: string;
+  }> = [
     {
-      param: 'Annual family income limit',
+      param: 'Annual family income limit (rural & urban, eff. 7 Jan 2026)',
       val: `<= ${formatINR(config.incomeLimitAnnual)}`,
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: OFFICIAL_SOURCES.pibIncome2026,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
     },
     {
       param: 'Loan share / Borrower margin',
       val: `Up to ${Math.round(config.maxLoanShare * 100)}% loan / >= ${Math.round(config.minMarginShare * 100)}% margin`,
       source: config.sourceTags.maxLoanShare,
+      sourceUrl: OFFICIAL_SOURCES.dosjeFaq,
+      sourceLabel: 'DoSJE NSFDC FAQ',
     },
     {
-      param: 'Micro Finance Scheme',
-      val: `Cost <= ${formatINR(config.microCostCeiling)} | Cap ${formatINR(micro?.loanCap ?? 125000)} | ${micro?.annualRate ?? 6.5}% | ${micro?.tenureMonths ?? 36} mo (${micro?.moratoriumMonths ?? 3} mo moratorium)`,
-      source: 'official' as const,
+      param: 'Micro Finance Scheme (via SCAs)',
+      val: `Cost <= ${formatINR(config.microCostCeiling)} | Cap ${formatINR(micro?.loanCap ?? 125000)} | ${micro?.annualRate ?? 6.5}% p.a. | ${micro?.tenureMonths ?? 36} mo (${micro?.moratoriumMonths ?? 3} mo moratorium, quarterly)`,
+      source: 'official',
+      sourceUrl: OFFICIAL_SOURCES.dosjeFaq,
+      sourceLabel: 'DoSJE NSFDC FAQ',
+    },
+    {
+      param: 'Aajeevika Micro-Finance Yojana (NBFC-MFI route)',
+      val: `${OFFICIAL_SOURCES.nbfcMfiMicroRatePct.toFixed(1)}% p.a. beneficiary rate`,
+      source: 'official',
+      sourceUrl: OFFICIAL_SOURCES.dosjeFaq,
+      sourceLabel: 'DoSJE NSFDC FAQ',
     },
     {
       param: 'Term Loan Scheme',
-      val: `Cost <= ${formatINR(config.termCostCeiling)} | Cap ${formatINR(term?.loanCap ?? 4500000)} | ${term?.annualRate ?? 8}% | ${term?.tenureMonths ?? 84} mo (${term?.moratoriumMonths ?? 6} mo moratorium)`,
-      source: 'official' as const,
+      val: `Cost <= ${formatINR(config.termCostCeiling)} | Cap ${formatINR(term?.loanCap ?? 4500000)} | ${term?.annualRate ?? 8}% p.a. | ${term?.tenureMonths ?? 84} mo (${term?.moratoriumMonths ?? 6} mo moratorium; 12 mo plantation/construction)`,
+      source: 'official',
+      sourceUrl: OFFICIAL_SOURCES.dosjeNsfdc,
+      sourceLabel: 'DoSJE NSFDC Schemes',
     },
     {
-      param: 'Educational Loan Scheme',
-      val: `${edu?.annualRate ?? 7.5}% (range 6.5%–15%) | ${edu?.tenureMonths ?? 84} mo (${edu?.moratoriumMonths ?? 6} mo moratorium) | Cap ${formatINR(edu?.loanCap ?? 1500000)}`,
-      source: 'assumption' as const,
+      param: 'Educational Loan Scheme (core terms)',
+      val: `Cap ${formatINR(edu?.loanCap ?? 4000000)} or 90% of fee | ${edu?.annualRate ?? 6.5}% p.a. | Repayment up to ${edu?.tenureMonths ?? 144} mo (12 yrs)`,
+      source: 'official',
+      sourceUrl: OFFICIAL_SOURCES.dosjeNsfdc,
+      sourceLabel: 'DoSJE NSFDC Schemes',
+    },
+    {
+      param: 'Educational Loan moratorium default (for EMI preview)',
+      val: `${edu?.moratoriumMonths ?? 48} mo (assumes 36 mo course + 12 mo post-course grace; editable)`,
+      source: 'assumption',
+    },
+    {
+      param: 'Partner prudential norm — active overdues',
+      val: 'No active overdues to NSFDC',
+      source: 'official',
+      sourceUrl: OFFICIAL_SOURCES.dosjeFaq,
+      sourceLabel: 'DoSJE NSFDC FAQ',
+    },
+    {
+      param: 'Partner NPA exclusion cutoff',
+      val: `> ${config.partnerMaxNpaPct.toFixed(1)}% NPA`,
+      source: config.sourceTags.partnerMaxNpaPct,
     },
     {
       param: 'Affordability EMI/income warning',
@@ -44,14 +85,14 @@ export function AboutPage() {
       source: config.sourceTags.affordabilityEmiRatio,
     },
     {
-      param: 'Partner NPA exclusion cutoff',
-      val: `> ${config.partnerMaxNpaPct.toFixed(1)}% or hasOverdues`,
-      source: config.sourceTags.partnerMaxNpaPct,
-    },
-    {
       param: 'Default moratorium interest mode',
       val: config.defaultMoratoriumMode,
       source: config.sourceTags.defaultMoratoriumMode,
+    },
+    {
+      param: 'Informal moneylender comparison rate',
+      val: 'Default 36% p.a. (range 18%–60% p.a., typical village/market credit 24%–60%)',
+      source: 'assumption',
     },
   ];
 
@@ -94,7 +135,11 @@ export function AboutPage() {
                 <td className="py-2.5 pr-3 font-semibold text-slate-900">{r.param}</td>
                 <td className="py-2.5 px-3 text-slate-700">{r.val}</td>
                 <td className="py-2.5 pl-3">
-                  <SourceBadge source={r.source} />
+                  <SourceBadge
+                    source={r.source}
+                    sourceUrl={r.sourceUrl}
+                    sourceLabel={r.sourceLabel}
+                  />
                 </td>
               </tr>
             ))}

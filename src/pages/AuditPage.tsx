@@ -18,6 +18,7 @@ import {
 } from '../utils/labels';
 import type { AuditVerificationResult } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
+import { EmptyStateCard } from '../components/common/EmptyStateCard';
 
 export function AuditPage() {
   const { t } = useTranslation();
@@ -162,9 +163,10 @@ export function AuditPage() {
       {/* Audit Entries */}
       <section className="space-y-3">
         {auditLog.length === 0 ? (
-          <div className="hc-surface bento-white rounded-[22px] border p-6 text-center text-sm text-slate-600">
-            {t('audit.empty')}
-          </div>
+          <EmptyStateCard
+            title={t('audit.emptyTitle')}
+            body={t('audit.empty')}
+          />
         ) : (
           auditLog.map((entry) => {
             const isBroken = verification && !verification.valid && verification.brokenIndex === entry.index;

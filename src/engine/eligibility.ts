@@ -1,6 +1,13 @@
 import type { AppConfig, ConsentScopes, Profile, RuleResult, Scheme } from './types';
 import { formatINR } from './format';
 
+const DOSJE_FAQ_URL =
+  'https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/faq/';
+const DOSJE_NSFDC_URL =
+  'https://www.dosje.gov.in/organisation/national-scheduled-castes-finance-and-development-corporation/';
+const PIB_INCOME_2026_URL =
+  'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2223171&reg=3&lang=1';
+
 export const DEFAULT_SCOPES: ConsentScopes = {
   income: true,
   category: true,
@@ -28,6 +35,8 @@ export function evaluateEligibility(
       messageKey: 'rules.income.skippedConsent',
       messageParams: { limit: formatINR(config.incomeLimitAnnual) },
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: PIB_INCOME_2026_URL,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
       inputField: 'annualFamilyIncome',
     });
   } else if (income === undefined || !Number.isFinite(income)) {
@@ -38,6 +47,8 @@ export function evaluateEligibility(
       messageKey: 'rules.income.missing',
       messageParams: { limit: formatINR(config.incomeLimitAnnual) },
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: PIB_INCOME_2026_URL,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
       inputField: 'annualFamilyIncome',
     });
   } else if (income <= 0) {
@@ -48,6 +59,8 @@ export function evaluateEligibility(
       messageKey: 'rules.income.invalid',
       messageParams: { limit: formatINR(config.incomeLimitAnnual) },
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: PIB_INCOME_2026_URL,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
       inputField: 'annualFamilyIncome',
     });
   } else if (income <= config.incomeLimitAnnual) {
@@ -61,6 +74,8 @@ export function evaluateEligibility(
         limit: formatINR(config.incomeLimitAnnual),
       },
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: PIB_INCOME_2026_URL,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
       inputField: 'annualFamilyIncome',
     });
   } else {
@@ -75,6 +90,8 @@ export function evaluateEligibility(
         excess: formatINR(income - config.incomeLimitAnnual),
       },
       source: config.sourceTags.incomeLimitAnnual,
+      sourceUrl: PIB_INCOME_2026_URL,
+      sourceLabel: 'PIB / DoSJE (7 Jan 2026)',
       inputField: 'annualFamilyIncome',
     });
   }
@@ -88,6 +105,8 @@ export function evaluateEligibility(
       messageKey: scopes.category ? 'rules.category.undisclosed' : 'rules.category.skippedConsent',
       messageParams: {},
       source: 'official',
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'category',
     });
   } else if (profile.category === 'SC') {
@@ -98,6 +117,8 @@ export function evaluateEligibility(
       messageKey: 'rules.category.passSc',
       messageParams: {},
       source: 'official',
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'category',
     });
   } else {
@@ -108,6 +129,8 @@ export function evaluateEligibility(
       messageKey: 'rules.category.other',
       messageParams: {},
       source: 'official',
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'category',
     });
   }
@@ -121,6 +144,11 @@ export function evaluateEligibility(
         )
       : config.termCostCeiling;
 
+  const costSourceUrl =
+    profile.purpose === 'education' ? DOSJE_NSFDC_URL : DOSJE_FAQ_URL;
+  const costSourceLabel =
+    profile.purpose === 'education' ? 'DoSJE NSFDC Schemes' : 'DoSJE NSFDC FAQ';
+
   if (cost === undefined || !Number.isFinite(cost) || cost <= 0) {
     rules.push({
       ruleId: 'cost_range',
@@ -129,6 +157,8 @@ export function evaluateEligibility(
       messageKey: 'rules.cost.missing',
       messageParams: { ceiling: formatINR(maxCeiling) },
       source: profile.purpose === 'education' ? config.sourceTags.educationTerms : config.sourceTags.termCostCeiling,
+      sourceUrl: costSourceUrl,
+      sourceLabel: costSourceLabel,
       inputField: 'projectCost',
     });
   } else if (cost > maxCeiling) {
@@ -143,6 +173,8 @@ export function evaluateEligibility(
         excess: formatINR(cost - maxCeiling),
       },
       source: profile.purpose === 'education' ? config.sourceTags.educationTerms : config.sourceTags.termCostCeiling,
+      sourceUrl: costSourceUrl,
+      sourceLabel: costSourceLabel,
       inputField: 'projectCost',
     });
   } else if (profile.purpose === 'business' && cost <= config.microCostCeiling) {
@@ -156,6 +188,8 @@ export function evaluateEligibility(
         microCeiling: formatINR(config.microCostCeiling),
       },
       source: config.sourceTags.microCostCeiling,
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'projectCost',
     });
   } else if (profile.purpose === 'business') {
@@ -170,6 +204,8 @@ export function evaluateEligibility(
         termCeiling: formatINR(config.termCostCeiling),
       },
       source: config.sourceTags.termCostCeiling,
+      sourceUrl: DOSJE_NSFDC_URL,
+      sourceLabel: 'DoSJE NSFDC Schemes',
       inputField: 'projectCost',
     });
   } else {
@@ -183,6 +219,8 @@ export function evaluateEligibility(
         ceiling: formatINR(maxCeiling),
       },
       source: config.sourceTags.educationTerms,
+      sourceUrl: DOSJE_NSFDC_URL,
+      sourceLabel: 'DoSJE NSFDC Schemes',
       inputField: 'projectCost',
     });
   }
@@ -196,6 +234,8 @@ export function evaluateEligibility(
       messageKey: 'rules.margin.needsCost',
       messageParams: { minPct: Math.round(config.minMarginShare * 100) },
       source: config.sourceTags.minMarginShare,
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'marginMoney',
     });
   } else if (margin === undefined || !Number.isFinite(margin)) {
@@ -209,6 +249,8 @@ export function evaluateEligibility(
         minPct: Math.round(config.minMarginShare * 100),
       },
       source: config.sourceTags.minMarginShare,
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'marginMoney',
     });
   } else if (margin < 0) {
@@ -221,6 +263,8 @@ export function evaluateEligibility(
         minMargin: formatINR(Math.ceil(cost * config.minMarginShare)),
       },
       source: config.sourceTags.minMarginShare,
+      sourceUrl: DOSJE_FAQ_URL,
+      sourceLabel: 'DoSJE NSFDC FAQ',
       inputField: 'marginMoney',
     });
   } else {
@@ -247,6 +291,8 @@ export function evaluateEligibility(
           extraNeeded: formatINR(Math.max(0, minMarginByCap - margin)),
         },
         source: config.sourceTags.minMarginShare,
+        sourceUrl: DOSJE_FAQ_URL,
+        sourceLabel: 'DoSJE NSFDC FAQ',
         inputField: 'marginMoney',
       });
     } else {
@@ -263,6 +309,8 @@ export function evaluateEligibility(
           shortfall: formatINR(Math.ceil(minMarginByPct - margin)),
         },
         source: config.sourceTags.minMarginShare,
+        sourceUrl: DOSJE_FAQ_URL,
+        sourceLabel: 'DoSJE NSFDC FAQ',
         inputField: 'marginMoney',
       });
     }
