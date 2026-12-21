@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  ArrowUpRight,
   BookOpen,
   Calculator,
   ChevronDown,
@@ -28,6 +29,7 @@ import { GuidedTour } from './GuidedTour';
 interface NavItem {
   to: string;
   labelKey: string;
+  descKey?: string;
   icon: typeof Home;
 }
 
@@ -39,17 +41,32 @@ const DESKTOP_PRIMARY_NAV: NavItem[] = [
 ];
 
 const GROUP_APPLICATION: NavItem[] = [
-  { to: '/result', labelKey: 'nav.result', icon: FileText },
-  { to: '/checklist', labelKey: 'nav.checklist', icon: ClipboardCheck },
-  { to: '/chat', labelKey: 'nav.chat', icon: MessageSquare },
+  { to: '/result', labelKey: 'nav.result', descKey: 'nav.desc.result', icon: FileText },
+  {
+    to: '/checklist',
+    labelKey: 'nav.checklist',
+    descKey: 'nav.desc.checklist',
+    icon: ClipboardCheck,
+  },
+  { to: '/chat', labelKey: 'nav.chat', descKey: 'nav.desc.chat', icon: MessageSquare },
 ];
 
 const GROUP_TRUST: NavItem[] = [
-  { to: '/consent', labelKey: 'nav.consentPrivacy', icon: Lock },
-  { to: '/audit', labelKey: 'nav.audit', icon: History },
-  { to: '/learn', labelKey: 'nav.learn', icon: BookOpen },
-  { to: '/about', labelKey: 'nav.about', icon: Info },
-  { to: '/officer', labelKey: 'nav.officer', icon: SlidersHorizontal },
+  {
+    to: '/consent',
+    labelKey: 'nav.consentPrivacy',
+    descKey: 'nav.desc.consent',
+    icon: Lock,
+  },
+  { to: '/audit', labelKey: 'nav.audit', descKey: 'nav.desc.audit', icon: History },
+  { to: '/learn', labelKey: 'nav.learn', descKey: 'nav.desc.learn', icon: BookOpen },
+  { to: '/about', labelKey: 'nav.about', descKey: 'nav.desc.about', icon: Info },
+  {
+    to: '/officer',
+    labelKey: 'nav.officer',
+    descKey: 'nav.desc.officer',
+    icon: SlidersHorizontal,
+  },
 ];
 
 const MOBILE_BOTTOM_NAV: Array<NavItem & { shortKey: string }> = [
@@ -167,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </Link>
 
-          {/* Desktop center nav: 4 primary links + More popover */}
+          {/* Desktop center nav: 4 primary links + Bento Mega-Menu popover */}
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
             {DESKTOP_PRIMARY_NAV.map((item) => (
               <NavLink
@@ -213,13 +230,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               {moreOpen && (
                 <div
                   role="menu"
-                  className="hc-surface absolute right-0 top-[calc(100%+8px)] w-64 rounded-xl border border-paper-border bg-paper-card p-2 shadow-[0_8px_24px_rgba(31,27,22,0.08)]"
+                  className="hc-surface fixed left-1/2 top-[112px] z-50 w-[min(560px,calc(100vw-32px))] -translate-x-1/2 rounded-2xl border border-paper-border bg-paper-card p-5 shadow-[0_20px_50px_rgba(31,27,22,0.14)]"
                 >
-                  <div className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-ink-muted">
-                    {t('nav.yourApplication')}
+                  <p className="mb-4 text-xs text-ink-secondary">{t('nav.megaIntro')}</p>
+
+                  {/* Borrower Tools */}
+                  <div className="mb-2 text-xs font-medium text-ink-muted">
+                    {t('nav.borrowerTools')}
                   </div>
-                  <div className="space-y-0.5">
-                    {GROUP_APPLICATION.map((item) => {
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {GROUP_APPLICATION.map((item, idx) => {
                       const Icon = item.icon;
                       return (
                         <NavLink
@@ -227,27 +247,47 @@ export function AppShell({ children }: { children: ReactNode }) {
                           to={item.to}
                           role="menuitem"
                           className={({ isActive }) =>
-                            `flex min-h-[40px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                            `group flex items-start justify-between gap-3 rounded-xl border p-3.5 transition-colors duration-150 ease-passbook ${
+                              idx === 2 ? 'sm:col-span-2' : ''
+                            } ${
                               isActive
-                                ? 'bg-brand-50 text-brand-700'
-                                : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                                ? 'border-brand-600 bg-brand-50'
+                                : 'border-paper-border bg-paper-base/60 hover:border-brand-600 hover:bg-paper-card'
                             }`
                           }
                         >
-                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                          <span>{t(item.labelKey)}</span>
+                          <div className="flex min-w-0 items-start gap-3">
+                            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-paper-border bg-paper-card text-ink-secondary transition-colors duration-150 ease-passbook group-hover:border-brand-200 group-hover:text-brand-700">
+                              <Icon className="h-4 w-4" strokeWidth={1.5} />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-ink-primary">
+                                {t(item.labelKey)}
+                              </div>
+                              {item.descKey && (
+                                <p className="mt-0.5 text-xs leading-snug text-ink-secondary">
+                                  {t(item.descKey)}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            className="h-4 w-4 shrink-0 text-ink-muted opacity-60 transition-colors duration-150 ease-passbook group-hover:text-brand-700 group-hover:opacity-100"
+                            strokeWidth={1.5}
+                          />
                         </NavLink>
                       );
                     })}
                   </div>
 
-                  <div className="passbook-rule my-2" />
+                  <div className="passbook-rule my-4" />
 
-                  <div className="px-2.5 pb-1 text-xs font-medium text-ink-muted">
-                    {t('nav.trustInfo')}
+                  {/* Transparency & Demo */}
+                  <div className="mb-2 text-xs font-medium text-ink-muted">
+                    {t('nav.transparencyDemo')}
                   </div>
-                  <div className="space-y-0.5">
-                    {GROUP_TRUST.map((item) => {
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {GROUP_TRUST.map((item, idx) => {
                       const Icon = item.icon;
                       return (
                         <NavLink
@@ -255,15 +295,34 @@ export function AppShell({ children }: { children: ReactNode }) {
                           to={item.to}
                           role="menuitem"
                           className={({ isActive }) =>
-                            `flex min-h-[40px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                            `group flex items-start justify-between gap-3 rounded-xl border p-3 transition-colors duration-150 ease-passbook ${
+                              idx === GROUP_TRUST.length - 1 ? 'sm:col-span-2' : ''
+                            } ${
                               isActive
-                                ? 'bg-brand-50 text-brand-700'
-                                : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                                ? 'border-brand-600 bg-brand-50'
+                                : 'border-paper-border bg-paper-base/60 hover:border-brand-600 hover:bg-paper-card'
                             }`
                           }
                         >
-                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                          <span>{t(item.labelKey)}</span>
+                          <div className="flex min-w-0 items-start gap-2.5">
+                            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-paper-border bg-paper-card text-ink-secondary transition-colors duration-150 ease-passbook group-hover:border-brand-200 group-hover:text-brand-700">
+                              <Icon className="h-4 w-4" strokeWidth={1.5} />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-ink-primary">
+                                {t(item.labelKey)}
+                              </div>
+                              {item.descKey && (
+                                <p className="mt-0.5 text-xs leading-snug text-ink-secondary">
+                                  {t(item.descKey)}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            className="h-4 w-4 shrink-0 text-ink-muted opacity-60 transition-colors duration-150 ease-passbook group-hover:text-brand-700 group-hover:opacity-100"
+                            strokeWidth={1.5}
+                          />
                         </NavLink>
                       );
                     })}
@@ -350,36 +409,139 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      {/* Subtle blurred backdrop when desktop mega-menu is open */}
+      {moreOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMoreOpen(false)}
+          className="fixed inset-0 top-[96px] z-30 hidden bg-ink-primary/20 backdrop-blur-[2px] md:block"
+        />
+      )}
+
       {/* Main content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 md:pt-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-14 md:pt-8">
         {children}
       </main>
 
-      {/* Calm footer with single Revoke control */}
-      <footer className="hc-surface mb-16 border-t border-paper-border bg-paper-card px-4 py-8 text-center md:mb-0">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
-          <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
-            “{t('app.closingQuote')}”
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setConfirmRevoke(true)}
-              className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-base px-4 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
-            >
-              <Trash2 className="h-4 w-4" strokeWidth={1.5} />
-              <span>{t('app.revokeBtn')}</span>
-            </button>
-            <Link
-              to="/about"
-              className="tap-target inline-flex items-center rounded-lg border border-paper-border px-4 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary"
-            >
-              {t('app.viewAbout')}
-            </Link>
+      {/* Architectural 4-Column Footer with Giant Outlined Wordmark */}
+      <footer className="hc-surface mb-16 overflow-hidden border-t border-paper-border bg-paper-card pt-12 md:mb-0">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            {/* Column 1: Flows */}
+            <div className="space-y-3">
+              <div className="text-xs font-semibold text-brand-700">{t('footer.flows')}</div>
+              <ul className="space-y-2 text-sm text-ink-secondary">
+                <li>
+                  <Link to="/" className="hover:text-ink-primary transition-colors">
+                    {t('nav.home')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/start" className="hover:text-ink-primary transition-colors">
+                    {t('nav.checkEligibility')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/chat" className="hover:text-ink-primary transition-colors">
+                    {t('nav.chat')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/result" className="hover:text-ink-primary transition-colors">
+                    {t('nav.result')}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 2: Tools */}
+            <div className="space-y-3">
+              <div className="text-xs font-semibold text-brand-700">{t('footer.tools')}</div>
+              <ul className="space-y-2 text-sm text-ink-secondary">
+                <li>
+                  <Link to="/calculator" className="hover:text-ink-primary transition-colors">
+                    {t('nav.calculator')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/partners" className="hover:text-ink-primary transition-colors">
+                    {t('nav.partners')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/checklist" className="hover:text-ink-primary transition-colors">
+                    {t('nav.checklist')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/officer" className="hover:text-ink-primary transition-colors">
+                    {t('nav.officer')}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Transparency */}
+            <div className="space-y-3">
+              <div className="text-xs font-semibold text-brand-700">
+                {t('footer.transparency')}
+              </div>
+              <ul className="space-y-2 text-sm text-ink-secondary">
+                <li>
+                  <Link to="/audit" className="hover:text-ink-primary transition-colors">
+                    {t('nav.audit')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/learn" className="hover:text-ink-primary transition-colors">
+                    {t('nav.learn')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/about" className="hover:text-ink-primary transition-colors">
+                    {t('nav.about')}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 4: Privacy & Data */}
+            <div className="space-y-3">
+              <div className="text-xs font-semibold text-brand-700">{t('footer.privacy')}</div>
+              <ul className="space-y-2 text-sm text-ink-secondary">
+                <li>
+                  <Link to="/consent" className="hover:text-ink-primary transition-colors">
+                    {t('nav.consentPrivacy')}
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRevoke(true)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-left text-sm text-ink-secondary transition-colors hover:text-rose-700"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>{t('app.revokeBtn')}</span>
+                  </button>
+                </li>
+              </ul>
+              <p className="text-xs leading-relaxed text-ink-muted">{t('app.onDeviceBadge')}</p>
+            </div>
           </div>
-          <p className="text-xs text-ink-muted">
-            {t('app.name')} · {t('app.onDeviceBadge')} · © OpenStreetMap contributors
-          </p>
+
+          {/* Giant outlined typographic watermark */}
+          <div
+            aria-hidden="true"
+            className="footer-wordmark mt-10 select-none text-center font-semibold tracking-tight sm:mt-12"
+          >
+            SchemeSaathi
+          </div>
+
+          {/* Bottom attribution bar */}
+          <div className="flex flex-col items-center justify-between gap-2 border-t border-paper-border py-5 text-xs text-ink-muted sm:flex-row">
+            <p className="max-w-xl text-center sm:text-left">“{t('app.closingQuote')}”</p>
+            <p className="shrink-0">© OpenStreetMap contributors</p>
+          </div>
         </div>
       </footer>
 
@@ -448,9 +610,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <div className="mb-2 text-xs font-medium text-ink-muted">
-              {t('nav.yourApplication')}
-            </div>
+            <div className="mb-2 text-xs font-medium text-ink-muted">{t('nav.borrowerTools')}</div>
             <div className="space-y-1">
               {GROUP_APPLICATION.map((item) => {
                 const Icon = item.icon;
@@ -475,7 +635,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <div className="passbook-rule my-4" />
 
-            <div className="mb-2 text-xs font-medium text-ink-muted">{t('nav.trustInfo')}</div>
+            <div className="mb-2 text-xs font-medium text-ink-muted">
+              {t('nav.transparencyDemo')}
+            </div>
             <div className="space-y-1">
               {GROUP_TRUST.map((item) => {
                 const Icon = item.icon;

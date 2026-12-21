@@ -73,7 +73,26 @@
     "checkShort": "Check",
     "emiShort": "EMI",
     "accessibility": "Display options",
-    "consentPrivacy": "Consent & Privacy"
+    "consentPrivacy": "Consent & Privacy",
+    "megaIntro": "Tools and transparency views—everything stays private in your browser.",
+    "borrowerTools": "Borrower Tools",
+    "transparencyDemo": "Transparency & Demo",
+    "desc": {
+      "result": "Rule trace, readiness badge & dispute flow",
+      "checklist": "Scheme documents, PDF export & WhatsApp share",
+      "chat": "Guided rule-based chat instead of the form",
+      "consent": "Control scopes & view your local receipt",
+      "audit": "SHA-256 hash chain & tamper verification",
+      "learn": "Tap-to-explain glossary & searchable FAQ",
+      "about": "Rules table, assumptions & data notes",
+      "officer": "Synthetic applications & live config editor"
+    }
+  },
+  "footer": {
+    "flows": "Flows",
+    "tools": "Tools",
+    "transparency": "Transparency",
+    "privacy": "Privacy & Data"
   },
   "voice": {
     "readAloud": "Read aloud",
@@ -102,6 +121,16 @@
   },
   "landing": {
     "eyebrow": "Concessional Credit Guide · Micro, Term & Education",
+    "eyebrowPrefix": "CONCESSIONAL CREDIT FOR:",
+    "eyebrowTracks": [
+      "STREET FOOD VENDORS",
+      "TAILORING UNITS",
+      "DAIRY & ALLIED FARMERS",
+      "FIRST-GEN STUDENTS"
+    ],
+    "faqTitle": "Frequently Asked Questions",
+    "faqSubtitle": "Clear answers on caps, moratoriums, privacy, and healthy channel partners.",
+    "faqSeeAll": "View full glossary & FAQ",
     "heroTitle": "Know your concessional loan eligibility—without a middleman",
     "heroSubtitle": "Consent-first, multilingual matching for Micro Finance, Term Loan, and Educational Loan schemes. No account needed—your financial details never leave your browser.",
     "chooseLang": "Language",

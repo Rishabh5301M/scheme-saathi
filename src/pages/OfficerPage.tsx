@@ -121,33 +121,83 @@ export function OfficerPage() {
 
       {/* Aggregate Charts */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-slate-900">{t('officer.chartsTitle')}</h2>
+        <h2 className="text-lg font-semibold text-ink-primary">{t('officer.chartsTitle')}</h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="hc-surface rounded-2xl border border-surface-border bg-white p-4">
-            <h3 className="mb-2 text-sm font-bold text-slate-700">{t('officer.chartByScheme')}</h3>
-            <div className="h-56 w-full">
+          <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
+            <h3 className="mb-3 text-sm font-medium text-ink-secondary">
+              {t('officer.chartByScheme')}
+            </h3>
+            <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={bySchemeData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
-                  <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} angle={-18} textAnchor="end" height={48} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                <BarChart data={bySchemeData} barCategoryGap="34%">
+                  <CartesianGrid vertical={false} stroke="rgba(31, 27, 22, 0.12)" />
+                  <XAxis
+                    dataKey="name"
+                    interval={0}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10, fill: '#6F665B' }}
+                    angle={-18}
+                    textAnchor="end"
+                    height={52}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#6F665B', fontFamily: 'IBM Plex Mono' }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(15, 92, 92, 0.05)' }}
+                    contentStyle={{
+                      backgroundColor: '#FDFBF7',
+                      borderColor: 'rgba(31, 27, 22, 0.12)',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                      fontFamily: 'IBM Plex Mono',
+                    }}
+                  />
                   <Bar dataKey="count" fill="#0F5C5C" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="hc-surface rounded-2xl border border-surface-border bg-white p-4">
-            <h3 className="mb-2 text-sm font-bold text-slate-700">{t('officer.chartByDistrict')}</h3>
-            <div className="h-56 w-full">
+          <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
+            <h3 className="mb-3 text-sm font-medium text-ink-secondary">
+              {t('officer.chartByDistrict')}
+            </h3>
+            <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={byDistrictData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
-                  <XAxis dataKey="district" interval={0} tick={{ fontSize: 10 }} angle={-25} textAnchor="end" height={56} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#D97706" radius={[6, 6, 0, 0]} />
+                <BarChart data={byDistrictData} barCategoryGap="34%">
+                  <CartesianGrid vertical={false} stroke="rgba(31, 27, 22, 0.12)" />
+                  <XAxis
+                    dataKey="district"
+                    interval={0}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10, fill: '#6F665B' }}
+                    angle={-25}
+                    textAnchor="end"
+                    height={56}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#6F665B', fontFamily: 'IBM Plex Mono' }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(217, 138, 78, 0.08)' }}
+                    contentStyle={{
+                      backgroundColor: '#FDFBF7',
+                      borderColor: 'rgba(31, 27, 22, 0.12)',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                      fontFamily: 'IBM Plex Mono',
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#D98A4E" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
