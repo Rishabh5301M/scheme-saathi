@@ -12,7 +12,7 @@ export default defineConfig({
         name: 'SchemeSaathi — Concessional Loan Guide',
         short_name: 'SchemeSaathi',
         description:
-          'Free, consent-first, multilingual guide to concessional loan schemes, EMI planning, and verified channel partners (SIH26092).',
+          'Free, consent-first, multilingual guide to concessional loan schemes, EMI planning, and verified channel partners.',
         theme_color: '#0F5C5C',
         background_color: '#F8F6F1',
         display: 'standalone',

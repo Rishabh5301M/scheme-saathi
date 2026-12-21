@@ -1,6 +1,6 @@
 # SchemeSaathi — Engineering Rules & AGENTS.md
 
-These rules are non-negotiable for all contributions to SchemeSaathi (SIH26092: AI-Driven Scheme Matching for Marginalized Entrepreneurs, MoSJE).
+These rules are non-negotiable for all contributions to SchemeSaathi (Concessional Credit Guide: Micro Finance, Term Loan & Educational Loan).
 
 ## 1. 100% Client-Side, Zero Secrets
 - No backend, no database, no API keys, no analytics, no trackers, no third-party telemetry.

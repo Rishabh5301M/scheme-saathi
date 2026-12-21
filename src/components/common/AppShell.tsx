@@ -258,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
           <p className="text-[11px] text-slate-500">
-            {t('app.name')} • SIH26092 • {t('app.offlineReady')} • © OpenStreetMap contributors
+            {t('app.name')} • {t('app.onDeviceBadge')} • © OpenStreetMap contributors
           </p>
         </div>
       </footer>

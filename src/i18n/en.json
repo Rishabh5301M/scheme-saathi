@@ -4,7 +4,7 @@
     "tagline": "Your trusted guide to concessional loans",
     "pitch": "Discover which concessional loan scheme fits you, inspect every rule behind the match, plan your exact EMI, and find healthy channel partners—in under five minutes.",
     "closingQuote": "People who need concessional credit the most shouldn't need a middleman to know what they qualify for.",
-    "sampleBanner": "Synthetic Sample Data Only — No backend, no tracking, 100% on-device (SIH26092 prototype).",
+    "sampleBanner": "Demo data only — No sign-up, no tracking. Your details stay private in your browser.",
     "viewAbout": "Rules & Data Notes",
     "revokeBtn": "Revoke & Delete My Data",
     "revokeConfirmTitle": "Erase all local data?",
@@ -29,8 +29,8 @@
     "copy": "Copy",
     "skip": "Skip",
     "done": "Done",
-    "offlineReady": "Offline ready",
-    "onDeviceBadge": "100% on this device"
+    "offlineReady": "Private · No login",
+    "onDeviceBadge": "Private · No login"
   },
   "nav": {
     "home": "Home",
@@ -73,9 +73,9 @@
     "s4Body": "Check the exact rule trace, adjust the ₹1,40,000 boundary live in the Calculator, see why high-NPA partners are excluded, dispute any input, and verify the SHA-256 audit chain."
   },
   "landing": {
-    "eyebrow": "SIH26092 • MoSJE Concessional Credit Guide",
+    "eyebrow": "Concessional Credit Guide · Micro, Term & Education",
     "heroTitle": "Know your concessional loan eligibility—without a middleman.",
-    "heroSubtitle": "Consent-first, multilingual, explainable matching for Micro Finance, Term Loan, and Educational Loan schemes. Runs completely offline in your browser.",
+    "heroSubtitle": "Consent-first, multilingual, explainable matching for Micro Finance, Term Loan, and Educational Loan schemes. No account needed—your financial details never leave your browser.",
     "chooseLang": "Choose your language",
     "startForm": "Start Guided Form",
     "startChat": "Use Chat Mode",
@@ -151,7 +151,7 @@
     },
     "education": {
       "name": "Educational Loan Scheme",
-      "description": "Named in SIH26092 for higher education. Interest rate (6.5%–15%) and moratorium (3–12 mo) are configurable assumptions."
+      "description": "Higher education loan track. Interest rate (6.5%–15%) and moratorium (3–12 mo) are configurable assumptions."
     }
   },
   "projectTypes": {
@@ -595,7 +595,7 @@
   },
   "about": {
     "title": "About SchemeSaathi & Transparency",
-    "subtitle": "Built for SIH26092: AI-Driven Scheme Matching for Marginalized Entrepreneurs (MoSJE).",
+    "subtitle": "Transparent, consent-first scheme matching for concessional credit.",
     "problemTitle": "The Problem",
     "problemBody": "First-time borrowers often struggle to navigate concessional loan ceilings, margin requirements, repayment math, and which local institution to trust—often pushing them toward informal middlemen. SchemeSaathi delivers clear eligibility, exact EMI planning, and healthy partner routing in under five minutes.",
     "howTitle": "How It Works",

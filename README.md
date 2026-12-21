@@ -1,11 +1,10 @@
 # SchemeSaathi — Concessional Loan Matching & Repayment Guide
 
-> **Live Demo URL:** `https://your-deployment-url.vercel.app` *(placeholder — deploy with Vercel/Netlify)*  
-> **Screenshots / Demo GIF:** `docs/screenshots/` *(placeholder — add mobile & desktop screenshots before submission)*
+> **Live App:** https://scheme-saathi-bice-chi.vercel.app
 
 > **“People who need concessional credit the most shouldn't need a middleman to know what they qualify for.”**
 
-SchemeSaathi is a free, mobile-first, multilingual, **100% client-side** web application built for **SIH26092: AI-Driven Scheme Matching for Marginalized Entrepreneurs (MoSJE)**. It helps a first-time borrower discover which concessional loan scheme fits them, inspect every rule behind the match, calculate exact reducing-balance EMIs with moratorium handling, locate healthy channel partners, dispute incorrect inputs, and export a 1-page PDF summary—all in under five minutes with zero backend, zero API keys, and zero trackers.
+SchemeSaathi is a free, mobile-first, multilingual web app that helps entrepreneurs and students discover which concessional loan scheme fits them, inspect every rule behind the match, calculate exact reducing-balance EMIs with moratorium handling, locate healthy channel partners, dispute incorrect inputs, and export a 1-page PDF summary—in under five minutes. No sign-up, no tracking, and no backend: your financial details stay private in your browser.
 
 > **Synthetic Sample Data Notice:** All demo personas, incoming officer applications, and all 35 channel partners are **synthetic sample data** created solely for demonstration.
 
@@ -13,30 +12,35 @@ SchemeSaathi is a free, mobile-first, multilingual, **100% client-side** web app
 
 ## The Problem
 
-First-time borrowers from marginalized communities face three practical barriers when accessing concessional credit:
+First-time borrowers often face three practical barriers when accessing concessional credit:
 1. Confusing eligibility ceilings and loan-cap math (for example, 90% of ₹1,40,000 is ₹1,26,000, yet the Micro Finance cap is ₹1,25,000).
 2. Opaque repayment obligations around moratoriums (interest-only vs accruing interest) and monthly affordability.
 3. No direct way to apply—loans move through authorized channel partners (SCAs, PSBs, RRBs, NBFC-MFIs), leaving borrowers vulnerable to informal middlemen or high-NPA/overdue lenders.
 
-SchemeSaathi adds a **consent-first, explainable, and tamper-evident** layer directly inside the user's browser so nothing leaves their device.
+SchemeSaathi adds a **consent-first, explainable, and tamper-evident** layer right in your browser so your information never leaves your device.
 
 ---
 
-## Built vs Not Built
+## Features
 
-### Built (P0 + P1 + P2 + Variations A, B, C, D, E)
-- **P0 Core:** Language picker (`EN | हिं | मरा`), Consent screen with per-scope toggles & local receipt, 5-step Profile Wizard (with savings-only reverse mode, project-type icons, geolocation + State/District/PIN fallback, save & resume), Eligibility & Scheme Recommender with numbered rule trace and counterfactuals, Readiness badge (Green/Amber/Red), EMI Calculator with live sliders across the ₹1,40,000 boundary, Partner Locator map (Leaflet + OpenStreetMap) with 35 synthetic partners, Haversine ranking & NPA/overdue exclusions, 4 one-tap synthetic personas, "Synthetic Sample Data Only" banner, skippable 2-minute Guided Tour.
-- **P1 Trust & Polish:** Dispute & Recompute ("This looks wrong" on any input/rule with Before vs After), SHA-256 hash-chained local Audit Log (Web Crypto API) with Verify Chain, Simulate Tamper & Restore, Export JSON, Side-by-Side Scheme Comparison, Monthly & Quarterly Amortization Table + CSV export, Scheme-specific Document Checklist, 1-page browser PDF summary (lazy-loaded `jsPDF`), Voice Read-Aloud & Voice Input (Variation B), Tap-to-Explain Glossary + Searchable rule-based FAQ, High-Contrast & Large-Text toggles, Offline PWA support (`vite-plugin-pwa`), code-split Leaflet/jsPDF/Recharts.
-- **P2 & Variations:**
-  - **Variation A (Calculator-First):** Affordability gauge, Recharts principal/interest & balance charts, Prepayment What-If simulator, Reverse Calculators (Savings → Max Project & Target EMI → Max Loan).
-  - **Variation B (Voice-First):** Reusable `<ReadAloudButton />` (`en-IN`/`hi-IN`/`mr-IN`) and `<VoiceInputButton />` with graceful fallback.
-  - **Variation C (Educational Loan Track):** Full education wizard/chat/calculator flow with configurable assumed rate (6.5%–15%) and moratorium (3–12 months).
-  - **Variation D (Officer Dashboard at `/officer`):** Filterable synthetic applications, anonymous aggregate Recharts charts, and Live Scheme/Config Editor (Form + JSON + Reset Defaults).
-  - **Variation E (Conversational Mode at `/chat`):** WhatsApp-style rule-based chat (no LLM, no API keys) sharing the same Zustand profile store.
-  - **WhatsApp Share & Copy Summary** on `/checklist`.
+### Core Experience
+- **Multilingual & Accessible:** English, Hindi, and Marathi (`EN | हिं | मरा`) with 100% key parity, mid-wizard language switching that preserves answers, High-Contrast mode, Large-Text mode, keyboard focus rings, and `44px+` tap targets down to `360px`.
+- **Consent-First Privacy:** Per-scope consent toggles (Income, Category, Location, Education) showing how skipping affects eligibility, a local Consent Receipt, and an always-visible **Revoke & Delete My Data** button.
+- **Two Guided Entry Flows:**
+  - **5-Step Profile Wizard (`/start`):** Project-type icons, Educational Loan track, "I only know my savings" reverse toggle (`maxCost = margin / 0.10`), geolocation + State/District/PIN fallback, voice input on numeric fields, save & resume.
+  - **Conversational Chat Mode (`/chat`):** Rule-based WhatsApp-style flow (no LLM, no API keys) with quick-reply chips, numeric/voice input, and read-aloud sharing the same profile store.
+- **Explainable Result & Dispute Flow (`/result`):** Rule-by-rule `pass / fail / needs_info`, numbered "Why This Scheme" trace, actionable counterfactuals, Green/Amber/Red readiness badge, and **"This Looks Wrong"** inline dispute/edit with instant Before vs After recomputation.
+- **Calculator Suite (`/calculator`):** Live sliders for Cost, Margin, and Tenure (crossing `₹1,40,000` switches Micro ↔ Term live), moratorium mode toggle (`interest-only` vs `accruing`), affordability gauge, Recharts visualizations, Monthly & Quarterly amortization schedule + CSV export, side-by-side Scheme Comparison, Prepayment What-If simulator, and Reverse Calculators (Savings → Max Project & Target EMI → Max Loan).
+- **Channel Partner Map Router (`/partners`):** Lazy-loaded Leaflet + OpenStreetMap map with 35 synthetic partners, Haversine distance ranking, partner-type filter chips (`SCA`, `PSB`, `RRB`, `NBFC-MFI`), Directions/Call/Copy Address actions, and **"Show Excluded Partners & Why"** exposing high-NPA/overdue exclusions.
+- **Checklist & PDF Summary (`/checklist`):** Scheme-specific interactive document checklist ("typical — confirm with partner"), 1-page browser PDF summary (lazy-loaded `jsPDF`), WhatsApp share link, and Copy Text Summary.
+- **Tamper-Evident Audit Log (`/audit`):** SHA-256 hash-chained log of consent, recommendations, disputes, and config edits (Web Crypto API) with Verify Chain, Simulate Tamper (Demo) + Restore, and JSON export.
+- **Voice Support:** Reusable `<ReadAloudButton />` (`en-IN` / `hi-IN` / `mr-IN`) and `<VoiceInputButton />` via the Web Speech API with graceful fallback.
+- **Learn, About & Officer View:** Tap-to-explain Glossary + searchable rule-based FAQ (`/learn`), transparent rules & assumptions page (`/about`), and a demo Channel-Partner Officer Dashboard (`/officer`) with filterable sample applications, Recharts analytics, and live Form/JSON parameter editing.
+- **Demo Personas & Guided Tour:** 4 one-tap synthetic personas (Street Food Vendor → Micro, Tailoring Unit Owner → Term, Student → Education, Over-Income Applicant → Ineligible) plus a skippable 2-minute Guided Tour.
+- **Installable PWA:** Asset precaching and code-split `leaflet`, `jspdf`, and `recharts` bundles via `vite-plugin-pwa`.
 
-### Intentionally Skipped
-- **Variation F (Backend / Supabase / Firebase / real logins):** Skipped so the app stays 100% client-side, zero-secret, privacy-preserving, and resilient offline.
+### Architecture Choice
+- **No Backend / No Login:** SchemeSaathi deliberately runs 100% client-side in your browser for privacy, zero secrets, zero tracking, and instant availability with no server dependencies.
 
 ---
 
@@ -61,7 +65,7 @@ All parameters live in `src/config.ts` and `src/data/schemes.json` and can be li
 
 ## Privacy, Consent & Honest Audit Log Limits
 
-- **100% On-Device:** All inputs, consent receipts, disputes, checked documents, and audit entries reside only in your browser's `localStorage`. Zero analytics, zero cookies, zero external LLM calls.
+- **Private in Your Browser:** All inputs, consent receipts, disputes, checked documents, and audit entries reside strictly in your browser's `localStorage`. Zero analytics, zero cookies, zero external LLM calls.
 - **Revoke & Delete Anytime:** The always-visible **Revoke & Delete My Data** button clears `localStorage`, resets Zustand state, and wipes the audit log completely.
 - **Honest Limit of the Audit Log:** The SHA-256 chain (Web Crypto API) provides **local tamper-evidence**—modifying any past entry visibly breaks hash verification. It is **NOT a blockchain** or distributed ledger, and someone with full access to your device can still clear the entire browser store.
 
@@ -75,7 +79,7 @@ All parameters live in `src/config.ts` and `src/data/schemes.json` and can be li
 - **i18n:** `react-i18next` (`en.json`, `hi.json`, `mr.json` — 100% key parity)
 - **Maps & Charts:** `leaflet` + `react-leaflet` (lazy-loaded, OpenStreetMap tiles), `recharts`
 - **Exports & Browser APIs:** `jspdf` (lazy-loaded), CSV helper, Web Speech API, Web Crypto API (SHA-256)
-- **Offline & Tests:** `vite-plugin-pwa`, `vitest`
+- **Testing & PWA:** `vitest`, `vite-plugin-pwa`
 
 ---
 
@@ -124,4 +128,3 @@ schemesaathi/
 
 - Map tiles: **© OpenStreetMap contributors**
 - Libraries: React, Vite, TypeScript, Tailwind CSS, Zustand, react-i18next, Leaflet, Recharts, jsPDF, Lucide React, Vitest, vite-plugin-pwa.
-- Author: *Your Name / Team (SIH26092 / JioCoder Hackathon)*

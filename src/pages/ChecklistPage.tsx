@@ -65,7 +65,7 @@ export function ChecklistPage() {
       ? `${rec.scheme.name} (${rec.scheme.annualRate}% p.a., ${rec.scheme.tenureMonths} mo)`
       : rec.outcome;
     const lines = [
-      'SchemeSaathi Summary (Synthetic / On-device)',
+      'SchemeSaathi Summary (Demo data · Private in browser)',
       `Consent Receipt: ${consent.receiptId ?? 'Not saved'}`,
       `Purpose: ${profile.purpose}`,
       `Cost: ${formatINR(profile.projectCost ?? 0)}`,
@@ -104,7 +104,7 @@ export function ChecklistPage() {
       doc.setFontSize(20);
       doc.text('SchemeSaathi — Application Summary', 40, 38);
       doc.setFontSize(10);
-      doc.text('100% Client-Side • Synthetic Sample Demo (SIH26092)', 40, 56);
+      doc.text('Private · No login · Synthetic demo data', 40, 56);
 
       y = 108;
       doc.setTextColor(15, 23, 42);
