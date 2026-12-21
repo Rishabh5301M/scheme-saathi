@@ -286,7 +286,7 @@ export function CalculatorPage() {
       {/* Bento Sliders + KPI Grid + Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Controls */}
-        <section className="hc-surface space-y-6 rounded-2xl border border-paper-border bg-paper-card p-6 lg:col-span-5">
+        <section className="hc-surface bento-white space-y-6 rounded-[22px] border p-6 lg:col-span-5">
           {/* Cost slider */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -481,28 +481,28 @@ export function CalculatorPage() {
         {/* Live KPI Bento Cards + Affordability Arc Gauge + Charts */}
         <section className="space-y-4 lg:col-span-7">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {/* Primary sage-mint bento Monthly EMI card */}
-            <div className="hc-surface col-span-2 rounded-2xl border border-brand-600/25 bg-[#EBF4F1] p-5 sm:col-span-1">
-              <div className="text-xs font-medium text-brand-800">{t('calculator.monthlyEmi')}</div>
-              <div className="mt-1.5 font-mono text-2xl font-semibold text-brand-900 tabular-nums sm:text-3xl">
+            {/* Signature Aurora (Indigo → Mint) bento Monthly EMI card */}
+            <div className="hc-surface bento-aurora col-span-2 rounded-[20px] border p-5 sm:col-span-1">
+              <div className="text-xs font-medium text-ink-secondary">{t('calculator.monthlyEmi')}</div>
+              <div className="mt-1.5 font-mono text-2xl font-semibold text-ink-primary tabular-nums sm:text-3xl">
                 {formatINR(schedule.monthlyEmi)}
               </div>
             </div>
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
-              <div className="text-xs font-medium text-ink-muted">{t('result.loanAmount')}</div>
-              <div className="mt-1.5 font-mono text-xl font-semibold text-ink-primary tabular-nums">
+            <div className="hc-surface bento-mint rounded-[20px] border p-5">
+              <div className="text-xs font-medium text-brand-800">{t('result.loanAmount')}</div>
+              <div className="mt-1.5 font-mono text-xl font-semibold text-brand-900 tabular-nums">
                 {formatINR(breakdown.loanAmount)}
               </div>
             </div>
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
-              <div className="text-xs font-medium text-ink-muted">
+            <div className="hc-surface bento-indigo rounded-[20px] border p-5">
+              <div className="text-xs font-medium text-[#43389A]">
                 {t('calculator.totalInterest')}
               </div>
-              <div className="mt-1.5 font-mono text-xl font-semibold text-[#B86A2E] tabular-nums">
+              <div className="mt-1.5 font-mono text-xl font-semibold text-[#2E2473] tabular-nums">
                 {formatINR(schedule.totalInterest)}
               </div>
             </div>
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-4">
+            <div className="hc-surface bento-white rounded-[20px] border p-4">
               <div className="text-xs font-medium text-ink-muted">
                 {t('calculator.totalPayable')}
               </div>
@@ -510,7 +510,7 @@ export function CalculatorPage() {
                 {formatINR(schedule.totalPayable)}
               </div>
             </div>
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-4">
+            <div className="hc-surface bento-white rounded-[20px] border p-4">
               <div className="text-xs font-medium text-ink-muted">
                 {t('calculator.repaymentMonths')}
               </div>
@@ -519,7 +519,7 @@ export function CalculatorPage() {
                 {t('units.monthsShort')}
               </div>
             </div>
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-4">
+            <div className="hc-surface bento-white rounded-[20px] border p-4">
               <div className="text-xs font-medium text-ink-muted">
                 {t('calculator.effectivePrincipal')}
               </div>
@@ -530,7 +530,7 @@ export function CalculatorPage() {
           </div>
 
           {/* Affordability Check with Segmented Semi-Circle Arc Gauge */}
-          <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
+          <div className="hc-surface bento-white rounded-[22px] border p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-ink-primary">
                 {t('calculator.affordabilityTitle')}
@@ -580,7 +580,7 @@ export function CalculatorPage() {
           </div>
 
           {/* Modern Minimal Recharts Visualizations */}
-          <div className="hc-surface space-y-5 rounded-2xl border border-paper-border bg-paper-card p-5">
+          <div className="hc-surface bento-white space-y-5 rounded-[22px] border p-5">
             <h2 className="text-base font-semibold text-ink-primary">
               {t('calculator.chartTitle')}
             </h2>
@@ -626,7 +626,7 @@ export function CalculatorPage() {
                       dataKey="interest"
                       name={t('calculator.interestLabel')}
                       stackId="a"
-                      fill="#D98A4E"
+                      fill="#8B7CE8"
                       radius={[5, 5, 0, 0]}
                     />
                   </BarChart>
@@ -637,9 +637,10 @@ export function CalculatorPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData}>
                     <defs>
-                      <linearGradient id="balanceAreaFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#0F5C5C" stopOpacity={0.18} />
-                        <stop offset="100%" stopColor="#0F5C5C" stopOpacity={0} />
+                      <linearGradient id="balanceAreaFill" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#8B7CE8" stopOpacity={0.22} />
+                        <stop offset="55%" stopColor="#0F5C5C" stopOpacity={0.14} />
+                        <stop offset="100%" stopColor="#5EC9A0" stopOpacity={0.04} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -681,7 +682,7 @@ export function CalculatorPage() {
 
       {/* Prepayment What-If + Reverse Calculators */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="hc-surface space-y-4 rounded-2xl border border-paper-border bg-paper-card p-6">
+        <section className="hc-surface bento-white space-y-4 rounded-[22px] border p-6">
           <div>
             <h2 className="text-lg font-semibold text-ink-primary">{t('calculator.prepayTitle')}</h2>
             <p className="text-xs text-ink-secondary">{t('calculator.prepaySubtitle')}</p>
@@ -720,19 +721,19 @@ export function CalculatorPage() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-paper-border bg-[#EBF4F1] p-3 text-center">
+            <div className="bento-mint rounded-xl border p-3 text-center">
               <div className="text-xs text-brand-800">{t('calculator.prepayMonthsSaved')}</div>
               <div className="mt-0.5 font-mono text-lg font-semibold text-brand-900 tabular-nums">
                 {prepayResult.monthsSaved} {t('units.monthsShort')}
               </div>
             </div>
-            <div className="rounded-xl border border-paper-border bg-paper-base p-3 text-center">
-              <div className="text-xs text-ink-muted">{t('calculator.prepayInterestSaved')}</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums sm:text-base">
+            <div className="bento-indigo rounded-xl border p-3 text-center">
+              <div className="text-xs text-[#43389A]">{t('calculator.prepayInterestSaved')}</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold text-[#2E2473] tabular-nums sm:text-base">
                 {formatINR(prepayResult.interestSaved)}
               </div>
             </div>
-            <div className="rounded-xl border border-paper-border bg-paper-base p-3 text-center">
+            <div className="bento-row rounded-xl border p-3 text-center">
               <div className="text-xs text-ink-muted">{t('calculator.prepayNewDuration')}</div>
               <div className="mt-0.5 font-mono text-lg font-semibold text-ink-primary tabular-nums">
                 {prepayResult.newTotalMonths} {t('units.monthsShort')}
@@ -741,10 +742,10 @@ export function CalculatorPage() {
           </div>
         </section>
 
-        <section className="hc-surface space-y-4 rounded-2xl border border-paper-border bg-paper-card p-6">
+        <section className="hc-surface bento-white space-y-4 rounded-[22px] border p-6">
           <h2 className="text-lg font-semibold text-ink-primary">{t('calculator.reverseTitle')}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-xl border border-paper-border bg-paper-base p-4">
+            <div className="bento-mint space-y-2 rounded-xl border p-4">
               <h3 className="text-xs font-semibold text-brand-800">
                 {t('calculator.reverseSavingsTitle')}
               </h3>
@@ -775,8 +776,8 @@ export function CalculatorPage() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-paper-border bg-paper-base p-4">
-              <h3 className="text-xs font-semibold text-ink-primary">
+            <div className="bento-indigo space-y-2 rounded-xl border p-4">
+              <h3 className="text-xs font-semibold text-[#43389A]">
                 {t('calculator.reverseEmiTitle')}
               </h3>
               <label htmlFor="rev-emi" className="block text-xs text-ink-muted">
@@ -810,7 +811,7 @@ export function CalculatorPage() {
       </div>
 
       {/* Side-by-side Scheme Comparison Table */}
-      <section className="hc-surface space-y-3 overflow-x-auto rounded-2xl border border-paper-border bg-paper-card p-6">
+      <section className="hc-surface bento-white space-y-3 overflow-x-auto rounded-[22px] border p-6">
         <h2 className="text-lg font-semibold text-ink-primary">{t('calculator.comparisonTitle')}</h2>
         <table className="w-full min-w-[540px] text-left text-sm">
           <thead>
@@ -893,7 +894,7 @@ export function CalculatorPage() {
       </section>
 
       {/* Amortization Schedule (Monthly / Quarterly + CSV export) */}
-      <section className="hc-surface space-y-4 rounded-2xl border border-paper-border bg-paper-card p-6">
+      <section className="hc-surface bento-white space-y-4 rounded-[22px] border p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-ink-primary">{t('calculator.tableTitle')}</h2>
           <div className="flex flex-wrap items-center gap-2">

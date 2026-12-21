@@ -22,7 +22,6 @@ import { calculateLoanBreakdown, recommendScheme } from '../engine/recommend';
 import type { FaqItem, Persona } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
 import { FaqAccordion } from '../components/common/FaqAccordion';
-import { ReadAloudButton } from '../components/common/ReadAloudButton';
 import { SourceBadge } from '../components/common/SourceBadge';
 
 const personas = personasData as Persona[];
@@ -195,11 +194,10 @@ export function LandingPage() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <ReadAloudButton text={`${t('landing.heroTitle')}. ${t('landing.heroSubtitle')}`} />
+            <div className="pt-1">
               <Link
                 to="/consent"
-                className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-ink-secondary underline decoration-paper-rule underline-offset-4 transition-colors duration-150 ease-passbook hover:text-ink-primary"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-ink-secondary underline decoration-paper-rule underline-offset-4 transition-colors duration-150 ease-passbook hover:text-ink-primary"
               >
                 <ShieldCheck className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
                 <span>{t('landing.startConsentFirst')}</span>
@@ -209,7 +207,7 @@ export function LandingPage() {
 
           {/* Right Moment: Interactive Scheme Passbook Preview Card */}
           <div className="lg:col-span-5">
-            <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-6 shadow-[0_12px_32px_rgba(31,27,22,0.07)]">
+            <div className="hc-surface bento-aurora rounded-[22px] border p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -334,39 +332,43 @@ export function LandingPage() {
       {/* Connected 4-Column Architectural Stats Strip */}
       <section
         aria-label={t('landing.quickStatsTitle')}
-        className="hc-surface grid grid-cols-2 rounded-2xl border border-paper-border bg-paper-card lg:grid-cols-4"
+        className="hc-surface grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
       >
         {[
-          { idx: '01', label: t('landing.statIncome'), value: formatINR(config.incomeLimitAnnual) },
+          {
+            idx: '01',
+            label: t('landing.statIncome'),
+            value: formatINR(config.incomeLimitAnnual),
+            cls: 'bento-white',
+          },
           {
             idx: '02',
             label: t('landing.statMicro'),
             value: formatINR(micro?.loanCap ?? 125000),
+            cls: 'bento-mint',
           },
           {
             idx: '03',
             label: t('landing.statTerm'),
             value: formatINR(term?.loanCap ?? 4500000),
+            cls: 'bento-indigo',
           },
           {
             idx: '04',
             label: t('landing.statMargin'),
             value: `${Math.round(config.minMarginShare * 100)}%`,
+            cls: 'bento-white',
           },
-        ].map((stat, i) => (
+        ].map((stat) => (
           <div
             key={stat.idx}
-            className={`px-4 py-5 sm:p-6 ${
-              i % 2 === 1 ? 'border-l border-paper-border' : ''
-            } ${i >= 2 ? 'border-t border-paper-border lg:border-t-0' : ''} ${
-              i > 0 ? 'lg:border-l lg:border-paper-border' : ''
-            }`}
+            className={`hc-surface ${stat.cls} rounded-[20px] border px-4 py-5 sm:p-6`}
           >
-            <div className="flex items-center gap-2 text-xs text-ink-muted">
-              <span className="font-mono tabular-nums">{stat.idx}</span>
+            <div className="flex items-center gap-2 text-xs text-ink-secondary">
+              <span className="font-mono tabular-nums opacity-75">{stat.idx}</span>
               <span>{stat.label}</span>
             </div>
-            <div className="mt-2 font-mono text-lg font-medium tracking-tight text-ink-primary tabular-nums sm:text-2xl">
+            <div className="mt-2 font-mono text-lg font-semibold tracking-tight text-ink-primary tabular-nums sm:text-2xl">
               {stat.value}
             </div>
           </div>
@@ -391,7 +393,7 @@ export function LandingPage() {
           </button>
         </div>
 
-        <div className="hc-surface grid grid-cols-1 overflow-hidden rounded-2xl border border-paper-border bg-paper-card sm:grid-cols-2 lg:grid-cols-4">
+        <div className="hc-surface bento-white grid grid-cols-1 overflow-hidden rounded-[22px] border sm:grid-cols-2 lg:grid-cols-4">
           {personas.map((persona, index) => {
             const Icon = PERSONA_ICONS[persona.id as keyof typeof PERSONA_ICONS] ?? Store;
             const idxLabel = String(index + 1).padStart(2, '0');
@@ -400,26 +402,26 @@ export function LandingPage() {
                 key={persona.id}
                 type="button"
                 onClick={() => void handleLoadPersona(persona)}
-                className={`group relative flex min-h-[188px] flex-col items-start justify-between p-5 text-left transition-colors duration-150 ease-passbook hover:z-10 hover:bg-brand-50/45 ${
+                className={`group relative flex min-h-[188px] flex-col items-start justify-between p-5 text-left transition-colors duration-150 ease-passbook hover:z-10 hover:bg-gradient-to-br hover:from-[#ECE8FE] hover:to-[#E2F5EC] ${
                   index > 0 ? 'border-t border-paper-border sm:border-t-0' : ''
                 } ${index % 2 === 1 ? 'sm:border-l sm:border-paper-border' : ''} ${
                   index >= 2 ? 'sm:border-t sm:border-paper-border lg:border-t-0' : ''
                 } ${index > 0 ? 'lg:border-l lg:border-paper-border' : ''}`}
               >
-                {/* Hover full-cell teal border overlay */}
+                {/* Hover full-cell indigo-teal border overlay */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 border border-transparent transition-colors duration-150 ease-passbook group-hover:border-brand-600"
+                  className="pointer-events-none absolute inset-0 border border-transparent transition-colors duration-150 ease-passbook group-hover:border-[#6D5DD3]/70"
                 />
 
                 <div className="flex w-full items-start justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-paper-border bg-paper-base text-ink-secondary transition-colors duration-150 ease-passbook group-hover:border-brand-200 group-hover:text-brand-700">
+                  <span className="bento-row inline-flex h-10 w-10 items-center justify-center rounded-xl border text-ink-primary transition-colors duration-150 ease-passbook group-hover:text-brand-700">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs text-ink-muted tabular-nums">{idxLabel}</span>
                     <ArrowUpRight
-                      className="h-4 w-4 text-brand-700 opacity-0 transition-opacity duration-150 ease-passbook group-hover:opacity-100"
+                      className="h-4 w-4 text-[#5B4FCF] opacity-0 transition-opacity duration-150 ease-passbook group-hover:opacity-100"
                       strokeWidth={1.75}
                     />
                   </div>
@@ -433,7 +435,7 @@ export function LandingPage() {
                     {t(persona.roleKey)}
                   </p>
                   <div className="pt-2">
-                    <span className="inline-flex items-center rounded-[6px] border border-paper-border bg-paper-base px-2 py-0.5 text-xs font-medium text-ink-secondary">
+                    <span className="bento-row inline-flex items-center rounded-[6px] border px-2 py-0.5 text-xs font-medium text-ink-primary">
                       {t(persona.expectedSchemeKey)}
                     </span>
                   </div>

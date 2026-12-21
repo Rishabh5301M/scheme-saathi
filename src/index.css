@@ -292,3 +292,57 @@ html[data-contrast='high'] .footer-wordmark {
     transition: none !important;
   }
 }
+
+/* Soft pastel Indigo → Mint Bento Surfaces & Elevated Shadows */
+.bento-aurora {
+  background: linear-gradient(135deg, #e1dafb 0%, #eff5fa 50%, #c8f0dd 100%);
+  border-color: rgba(109, 93, 211, 0.16);
+  box-shadow:
+    0 14px 36px -14px rgba(74, 58, 160, 0.18),
+    0 2px 8px rgba(15, 92, 92, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.bento-indigo {
+  background: linear-gradient(135deg, #ddd6fb 0%, #edeafd 58%, #e2f2ee 100%);
+  border-color: rgba(109, 93, 211, 0.18);
+  box-shadow:
+    0 12px 30px -14px rgba(74, 58, 160, 0.16),
+    0 2px 6px rgba(31, 27, 22, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.bento-mint {
+  background: linear-gradient(135deg, #d7f3e4 0%, #e8f8f0 56%, #bfedd6 100%);
+  border-color: rgba(15, 92, 92, 0.16);
+  box-shadow:
+    0 12px 30px -14px rgba(15, 92, 92, 0.18),
+    0 2px 6px rgba(15, 92, 92, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.bento-white {
+  background: #ffffff;
+  border-color: rgba(31, 27, 22, 0.07);
+  box-shadow:
+    0 10px 30px -12px rgba(45, 42, 74, 0.09),
+    0 2px 8px rgba(31, 27, 22, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.bento-row {
+  background: linear-gradient(90deg, #f4f1fc 0%, #f2faf6 100%);
+  border-color: rgba(109, 93, 211, 0.12);
+}
+
+/* Preserve rock-solid High Contrast mode on all bento gradient surfaces */
+html[data-contrast='high'] .bento-aurora,
+html[data-contrast='high'] .bento-indigo,
+html[data-contrast='high'] .bento-mint,
+html[data-contrast='high'] .bento-white,
+html[data-contrast='high'] .bento-row {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffd60a !important;
+  box-shadow: none !important;
+}

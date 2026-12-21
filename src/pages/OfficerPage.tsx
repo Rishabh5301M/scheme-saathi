@@ -123,7 +123,7 @@ export function OfficerPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-ink-primary">{t('officer.chartsTitle')}</h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
+          <div className="hc-surface bento-white rounded-[22px] border p-5">
             <h3 className="mb-3 text-sm font-medium text-ink-secondary">
               {t('officer.chartByScheme')}
             </h3>
@@ -163,7 +163,7 @@ export function OfficerPage() {
             </div>
           </div>
 
-          <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-5">
+          <div className="hc-surface bento-white rounded-[22px] border p-5">
             <h3 className="mb-3 text-sm font-medium text-ink-secondary">
               {t('officer.chartByDistrict')}
             </h3>
@@ -197,7 +197,7 @@ export function OfficerPage() {
                       fontFamily: 'IBM Plex Mono',
                     }}
                   />
-                  <Bar dataKey="count" fill="#D98A4E" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="count" fill="#8B7CE8" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -206,7 +206,7 @@ export function OfficerPage() {
       </section>
 
       {/* Synthetic Incoming Applications Table */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-4 overflow-x-auto">
+      <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-4 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-slate-900">{t('officer.applicationsTitle')}</h2>
           <div className="flex flex-wrap gap-1.5">
@@ -262,7 +262,7 @@ export function OfficerPage() {
       </section>
 
       {/* Live Scheme & Config Parameter Editor */}
-      <section className="hc-surface rounded-2xl border border-brand-200 bg-white p-5 space-y-4">
+      <section className="hc-surface bento-aurora rounded-[22px] border p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-slate-900">{t('officer.editorTitle')}</h2>
           <div className="inline-flex rounded-xl border border-surface-border bg-surface-base p-0.5">

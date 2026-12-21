@@ -162,7 +162,7 @@ export function AuditPage() {
       {/* Audit Entries */}
       <section className="space-y-3">
         {auditLog.length === 0 ? (
-          <div className="hc-surface rounded-2xl border border-surface-border bg-white p-6 text-center text-sm text-slate-600">
+          <div className="hc-surface bento-white rounded-[22px] border p-6 text-center text-sm text-slate-600">
             {t('audit.empty')}
           </div>
         ) : (
@@ -174,7 +174,7 @@ export function AuditPage() {
                 className={`hc-surface rounded-2xl border p-4 space-y-2 ${
                   isBroken
                     ? 'border-rose-400 bg-rose-50'
-                    : 'border-surface-border bg-white'
+                    : 'bento-white'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -222,7 +222,7 @@ export function AuditPage() {
       <section className="space-y-3 pt-2">
         <h2 className="text-xl font-bold text-slate-900">{t('audit.disputeHistoryTitle')}</h2>
         {disputes.length === 0 ? (
-          <div className="hc-surface rounded-2xl border border-surface-border bg-white p-5 text-sm text-slate-600">
+          <div className="hc-surface bento-white rounded-[22px] border p-5 text-sm text-slate-600">
             {t('audit.noDisputes')}
           </div>
         ) : (

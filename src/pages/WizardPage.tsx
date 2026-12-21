@@ -215,7 +215,7 @@ export function WizardPage() {
       </div>
 
       {/* Stepped Ledger Progress Rail */}
-      <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-4 sm:p-5">
+      <div className="hc-surface bento-indigo rounded-[20px] border p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between text-xs text-ink-secondary">
           <span className="font-mono tabular-nums">
             {t('wizard.stepProgress', { current: wizardStep + 1, total: 5 })}
@@ -266,7 +266,7 @@ export function WizardPage() {
       </div>
 
       {/* Active step ledger card */}
-      <section className="hc-surface space-y-6 rounded-2xl border border-paper-border bg-paper-card p-5 sm:p-8">
+      <section className="hc-surface bento-white space-y-6 rounded-[22px] border p-5 sm:p-8">
         {/* Step 0: Purpose */}
         {wizardStep === 0 && (
           <div className="space-y-4">

@@ -70,10 +70,10 @@ export function FaqAccordion({
               return (
                 <div
                   key={item.id}
-                  className={`hc-surface rounded-xl border transition-colors duration-150 ease-passbook ${
+                  className={`hc-surface rounded-[18px] border transition-colors duration-150 ease-passbook ${
                     isOpen
-                      ? 'border-brand-600 bg-brand-50/75'
-                      : 'border-paper-border bg-paper-card hover:border-paper-rule'
+                      ? 'bento-aurora border-[#6D5DD3]/45'
+                      : 'bento-white hover:border-[#6D5DD3]/35'
                   }`}
                 >
                   <button

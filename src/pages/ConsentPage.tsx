@@ -70,7 +70,7 @@ export function ConsentPage() {
       </div>
 
       {/* Plain-language on-device notice */}
-      <div className="hc-surface rounded-2xl border border-brand-200 bg-brand-50 p-5">
+      <div className="hc-surface bento-aurora rounded-[22px] border p-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-brand-700" />
           <p className="text-sm leading-relaxed text-brand-900">{t('consent.plainSummary')}</p>
@@ -85,7 +85,7 @@ export function ConsentPage() {
           return (
             <div
               key={item.key}
-              className="hc-surface rounded-2xl border border-surface-border bg-white p-4 shadow-sm"
+              className="hc-surface bento-white rounded-[20px] border p-4"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
@@ -141,7 +141,7 @@ export function ConsentPage() {
       </div>
 
       {/* Consent receipt */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5">
+      <section className="hc-surface bento-mint rounded-[22px] border p-5">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-5 w-5 text-emerald-600" />
           <h2 className="text-base font-bold text-slate-900">{t('consent.receiptTitle')}</h2>

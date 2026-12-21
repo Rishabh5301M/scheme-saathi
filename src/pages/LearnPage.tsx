@@ -44,10 +44,10 @@ export function LearnPage() {
             return (
               <div
                 key={item.id}
-                className={`hc-surface overflow-hidden rounded-xl border transition-colors duration-150 ease-passbook ${
+                className={`hc-surface overflow-hidden rounded-[20px] border transition-colors duration-150 ease-passbook ${
                   expanded
-                    ? 'border-brand-600 bg-paper-card'
-                    : 'border-paper-border bg-paper-card hover:border-paper-rule'
+                    ? 'bento-aurora'
+                    : 'bento-white hover:border-[#6D5DD3]/40'
                 }`}
               >
                 <button

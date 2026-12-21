@@ -209,7 +209,7 @@ export function ChecklistPage() {
       </div>
 
       {/* Selected Partner Summary */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="hc-surface bento-indigo rounded-[20px] border p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
             {t('checklist.selectedPartner')}
@@ -235,7 +235,7 @@ export function ChecklistPage() {
       </section>
 
       {/* Progress & Checklist */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-4">
+      <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-4">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-sm font-bold text-slate-900">
             <span>{t('checklist.progress', { done: doneCount, total: docIds.length })}</span>

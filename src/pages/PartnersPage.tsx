@@ -148,7 +148,7 @@ export function PartnersPage() {
       </div>
 
       {/* Location controls & filters */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-4 space-y-4">
+      <section className="hc-surface bento-white rounded-[22px] border p-4 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -315,8 +315,8 @@ export function PartnersPage() {
             return (
               <article
                 key={partner.id}
-                className={`hc-surface rounded-2xl border-2 bg-white p-4 shadow-sm space-y-3 ${
-                  isSelected ? 'border-saffron-500' : 'border-surface-border'
+                className={`hc-surface rounded-[20px] border p-4 space-y-3 ${
+                  isSelected ? 'bento-aurora border-brand-600' : 'bento-white'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">

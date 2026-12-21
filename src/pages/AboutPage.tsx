@@ -62,12 +62,12 @@ export function AboutPage() {
         <p className="mt-1 text-sm text-slate-600">{t('about.subtitle')}</p>
       </div>
 
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-2">
+      <section className="hc-surface bento-aurora rounded-[22px] border p-5 space-y-2">
         <h2 className="text-lg font-bold text-slate-900">{t('about.problemTitle')}</h2>
         <p className="text-sm leading-relaxed text-slate-700">{t('about.problemBody')}</p>
       </section>
 
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-2">
+      <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-2">
         <h2 className="text-lg font-bold text-slate-900">{t('about.howTitle')}</h2>
         <ul className="space-y-1.5 text-sm text-slate-700">
           <li>{t('about.how1')}</li>
@@ -78,7 +78,7 @@ export function AboutPage() {
         </ul>
       </section>
 
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 overflow-x-auto space-y-3">
+      <section className="hc-surface bento-white rounded-[22px] border p-5 overflow-x-auto space-y-3">
         <h2 className="text-lg font-bold text-slate-900">{t('about.rulesTableTitle')}</h2>
         <table className="w-full min-w-[540px] text-left text-sm">
           <thead>
@@ -103,11 +103,11 @@ export function AboutPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-2">
+        <section className="hc-surface bento-indigo rounded-[22px] border p-5 space-y-2">
           <h2 className="text-base font-bold text-slate-900">{t('about.privacyTitle')}</h2>
           <p className="text-sm text-slate-700">{t('about.privacyBody')}</p>
         </section>
-        <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-2">
+        <section className="hc-surface bento-mint rounded-[22px] border p-5 space-y-2">
           <h2 className="text-base font-bold text-slate-900">{t('about.creditsTitle')}</h2>
           <p className="text-sm text-slate-700">{t('about.creditsBody')}</p>
         </section>

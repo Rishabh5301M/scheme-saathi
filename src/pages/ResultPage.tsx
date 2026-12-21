@@ -234,7 +234,7 @@ export function ResultPage() {
       )}
 
       {/* Main Scheme Result Card */}
-      <section className="hc-surface rounded-3xl border border-brand-200 bg-white p-6 shadow-sm">
+      <section className="hc-surface bento-aurora rounded-[24px] border p-6">
         {rec.outcome === 'incomplete' && (
           <div className="space-y-4 text-center py-4">
             <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
@@ -293,39 +293,39 @@ export function ResultPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              <div className="rounded-2xl border border-brand-100 bg-brand-50 p-4">
+              <div className="bento-mint rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-brand-800">{t('result.loanAmount')}</div>
-                <div className="mt-1 text-2xl font-extrabold text-brand-900">
+                <div className="mt-1 font-mono text-2xl font-semibold text-brand-900 tabular-nums">
                   {formatINR(rec.loanAmount)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
-                <div className="text-xs font-medium text-slate-600">{t('result.marginNeeded')}</div>
-                <div className="mt-1 text-2xl font-extrabold text-slate-900">
+              <div className="bento-indigo rounded-[20px] border p-4">
+                <div className="text-xs font-medium text-[#43389A]">{t('result.marginNeeded')}</div>
+                <div className="mt-1 font-mono text-2xl font-semibold text-[#2E2473] tabular-nums">
                   {formatINR(rec.marginRequired)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
+              <div className="bento-white rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.estimatedEmi')}</div>
-                <div className="mt-1 text-2xl font-extrabold text-saffron-700">
+                <div className="mt-1 font-mono text-2xl font-semibold text-brand-800 tabular-nums">
                   {emiPreview ? formatINR(emiPreview.monthlyEmi) : '—'}
                 </div>
               </div>
-              <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
+              <div className="bento-white rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.interestRate')}</div>
-                <div className="mt-1 text-xl font-bold text-slate-900">
+                <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
                   {rec.scheme.annualRate}% {t('units.perAnnum')}
                 </div>
               </div>
-              <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
+              <div className="bento-white rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.tenure')}</div>
-                <div className="mt-1 text-xl font-bold text-slate-900">
+                <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
                   {t('result.months', { n: rec.scheme.tenureMonths })}
                 </div>
               </div>
-              <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
+              <div className="bento-white rounded-[20px] border p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.moratorium')}</div>
-                <div className="mt-1 text-xl font-bold text-slate-900">
+                <div className="mt-1 font-mono text-xl font-semibold text-slate-900 tabular-nums">
                   {t('result.months', { n: rec.scheme.moratoriumMonths })}
                 </div>
               </div>
@@ -368,7 +368,7 @@ export function ResultPage() {
             return (
               <div
                 key={rule.ruleId}
-                className="hc-surface flex flex-col justify-between rounded-2xl border border-surface-border bg-white p-4 shadow-sm"
+                className="hc-surface bento-white flex flex-col justify-between rounded-[20px] border p-4"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -404,7 +404,7 @@ export function ResultPage() {
 
       {/* Numbered "Why This Scheme" Trace + Counterfactuals */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-3">
+        <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">{t('result.whyTitle')}</h2>
           <ol className="space-y-2.5">
             {trace.map((step) => (
@@ -421,7 +421,7 @@ export function ResultPage() {
           </ol>
         </section>
 
-        <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 space-y-3">
+        <section className="hc-surface bento-white rounded-[22px] border p-5 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">{t('result.counterfactualTitle')}</h2>
           {rec.counterfactuals.length === 0 ? (
             <p className="text-sm font-medium text-emerald-700">{t('result.noCounterfactuals')}</p>
