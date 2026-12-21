@@ -32,6 +32,26 @@
     "offlineReady": "खाजगी · लॉगिनशिवाय",
     "onDeviceBadge": "खाजगी · लॉगिनशिवाय"
   },
+  "units": {
+    "perAnnum": "प्रति वर्ष",
+    "monthsShort": "महिने"
+  },
+  "fields": {
+    "purpose": "कर्जाचा उद्देश",
+    "projectType": "व्यवसायाचा प्रकार",
+    "projectCost": "प्रकल्प खर्च",
+    "marginMoney": "मार्जिन रक्कम",
+    "annualFamilyIncome": "वार्षिक कौटुंबिक उत्पन्न",
+    "householdSize": "कुटुंबातील सदस्य",
+    "category": "सामाजिक प्रवर्ग",
+    "state": "राज्य",
+    "district": "जिल्हा",
+    "pinCode": "पिन कोड",
+    "educationCourse": "अभ्यासक्रम",
+    "educationInstitution": "संस्था",
+    "incomeLimit": "उत्पन्न मर्यादा",
+    "npaCutoff": "NPA मर्यादा"
+  },
   "nav": {
     "home": "होम",
     "consent": "संमती",
@@ -324,7 +344,7 @@
   },
   "explain": {
     "schemeSelectedTitle": "योजना निवड निर्णय",
-    "schemeSelectedDetail": "{{schemeName}} जुळले: {{rate}}% वार्षिक, {{tenure}} महिने ({{moratorium}}-महिने मोरेटोरियमसह), कर्ज मर्यादा ₹{{cap}}.",
+    "schemeSelectedDetail": "{{schemeName}} जुळले: {{rate}}% प्रति वर्ष, {{tenure}} महिने ({{moratorium}}-महिने मोरेटोरियमसह), कर्ज मर्यादा {{cap}}.",
     "schemeBlockedDetail": "खर्च {{schemeName}} मध्ये बसतो, पण एक पात्रता नियम अयशस्वी झाला. खालील सूचना पहा.",
     "notCoveredTitle": "निर्धारित खर्च मर्यादेबाहेर",
     "notCoveredDetail": "कमाल मर्यादेपेक्षा मोठे प्रकल्प या सवलतीच्या योजनांमध्ये समाविष्ट नाहीत."
@@ -641,7 +661,7 @@
   "officer": {
     "title": "चॅनल-पार्टनर अधिकारी डॅशबोर्ड",
     "subtitle": "केवळ डेमो दृश्य: कृत्रिम अर्ज, निनावी आलेख आणि थेट कॉन्फिग संपादक.",
-    "demoBanner": "डेमो मोड (Variation D): सर्व अर्ज कृत्रिम आहेत. येथे अटी बदलल्यास संपूर्ण ॲपमधील शिफारसी लगेच बदलतात.",
+    "demoBanner": "अधिकारी डेमो मोड: खालील सर्व अर्ज कृत्रिम आहेत. येथे अटी बदलल्यास संपूर्ण ॲपमधील शिफारसी लगेच बदलतात.",
     "applicationsTitle": "येणारे कृत्रिम अर्ज",
     "filterScheme": "योजनेनुसार फिल्टर",
     "allSchemes": "सर्व",

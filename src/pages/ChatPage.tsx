@@ -109,8 +109,8 @@ export function ChatPage() {
     await appendAudit(
       'recommendation_generated',
       `Chat flow completed → ${rec.outcome}`,
-      `cost:${nextProfile.projectCost ?? 0}, income:${nextProfile.annualFamilyIncome ?? 0}`,
-      `outcome:${rec.outcome}, loan:${rec.loanAmount}`,
+      `cost:${formatINR(nextProfile.projectCost ?? 0)}, income:${formatINR(nextProfile.annualFamilyIncome ?? 0)}`,
+      `outcome:${rec.outcome}, loan:${formatINR(rec.loanAmount)}`,
     );
 
     pushExchange(

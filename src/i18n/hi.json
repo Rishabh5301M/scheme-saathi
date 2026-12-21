@@ -32,6 +32,26 @@
     "offlineReady": "निजी · बिना लॉगिन",
     "onDeviceBadge": "निजी · बिना लॉगिन"
   },
+  "units": {
+    "perAnnum": "प्रति वर्ष",
+    "monthsShort": "माह"
+  },
+  "fields": {
+    "purpose": "ऋण उद्देश्य",
+    "projectType": "व्यवसाय प्रकार",
+    "projectCost": "प्रोजेक्ट लागत",
+    "marginMoney": "मार्जिन राशि",
+    "annualFamilyIncome": "वार्षिक पारिवारिक आय",
+    "householdSize": "परिवार के सदस्य",
+    "category": "सामाजिक वर्ग",
+    "state": "राज्य",
+    "district": "ज़िला",
+    "pinCode": "पिन कोड",
+    "educationCourse": "पाठ्यक्रम",
+    "educationInstitution": "संस्थान",
+    "incomeLimit": "आय सीमा",
+    "npaCutoff": "NPA सीमा"
+  },
   "nav": {
     "home": "होम",
     "consent": "सहमति",
@@ -324,7 +344,7 @@
   },
   "explain": {
     "schemeSelectedTitle": "योजना चयन निर्णय",
-    "schemeSelectedDetail": "{{schemeName}} मिला: {{rate}}% वार्षिक, {{tenure}} माह ({{moratorium}}-माह मोरेटोरियम सहित), ऋण कैप ₹{{cap}}।",
+    "schemeSelectedDetail": "{{schemeName}} मिला: {{rate}}% प्रति वर्ष, {{tenure}} माह ({{moratorium}}-माह मोरेटोरियम सहित), ऋण कैप {{cap}}।",
     "schemeBlockedDetail": "लागत {{schemeName}} में बैठती है, पर एक पात्रता नियम विफल रहा। नीचे सुझाव देखें।",
     "notCoveredTitle": "निर्धारित लागत सीमा से बाहर",
     "notCoveredDetail": "अधिकतम सीमा से बड़े प्रोजेक्ट इन रियायती योजनाओं में शामिल नहीं हैं।"
@@ -641,7 +661,7 @@
   "officer": {
     "title": "चैनल-पार्टनर अधिकारी डैशबोर्ड",
     "subtitle": "केवल डेमो दृश्य: कृत्रिम आवेदन, गुमनाम चार्ट और लाइव कॉन्फ़िग संपादक।",
-    "demoBanner": "डेमो मोड (Variation D): सभी आवेदन कृत्रिम हैं। यहाँ पैरामीटर बदलने पर पूरे ऐप में सुझाव तुरंत बदल जाते हैं।",
+    "demoBanner": "अधिकारी डेमो मोड: नीचे दिए गए सभी आवेदन कृत्रिम हैं। यहाँ पैरामीटर बदलने पर पूरे ऐप में सुझाव तुरंत बदल जाते हैं।",
     "applicationsTitle": "आने वाले कृत्रिम आवेदन",
     "filterScheme": "योजना से फ़िल्टर करें",
     "allSchemes": "सभी",

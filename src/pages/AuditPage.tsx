@@ -10,6 +10,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import { tamperAuditEntryDemo, verifyAuditChain } from '../engine/audit';
 import { formatINR } from '../engine/format';
+import {
+  formatAuditDisplayText,
+  formatFieldLabel,
+  formatFieldValue,
+  formatOutcomeLabel,
+} from '../utils/labels';
 import type { AuditVerificationResult } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
 
@@ -185,13 +191,17 @@ export function AuditPage() {
                   </span>
                 </div>
 
-                <p className="text-sm text-slate-700">{entry.summary}</p>
+                <p className="text-sm text-slate-700">
+                  {formatAuditDisplayText(entry.summary, t)}
+                </p>
                 <div className="grid grid-cols-1 gap-1 text-xs text-slate-600 sm:grid-cols-2">
                   <div>
-                    <strong>{t('audit.inputs')}:</strong> {entry.inputsSummary}
+                    <strong>{t('audit.inputs')}:</strong>{' '}
+                    {formatAuditDisplayText(entry.inputsSummary, t)}
                   </div>
                   <div>
-                    <strong>{t('audit.result')}:</strong> {entry.resultSummary}
+                    <strong>{t('audit.result')}:</strong>{' '}
+                    {formatAuditDisplayText(entry.resultSummary, t)}
                   </div>
                 </div>
                 <div className="rounded-lg bg-surface-base p-2 font-mono text-[10px] text-slate-600 break-all space-y-0.5">
@@ -224,14 +234,16 @@ export function AuditPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-indigo-900">
-                    {d.id} • {d.field}: {d.oldValue} → {d.newValue}
+                    {d.id} · {formatFieldLabel(d.field, t)}:{' '}
+                    {formatFieldValue(d.field, d.oldValue, t)} →{' '}
+                    {formatFieldValue(d.field, d.newValue, t)}
                   </span>
                   <span className="text-xs text-slate-600">{new Date(d.time).toLocaleString()}</span>
                 </div>
                 <p className="text-xs text-slate-700">{d.reason}</p>
                 <p className="text-xs font-semibold text-indigo-800">
-                  {d.beforeOutcome} ({formatINR(d.beforeLoan)}) → {d.afterOutcome} (
-                  {formatINR(d.afterLoan)})
+                  {formatOutcomeLabel(d.beforeOutcome, t)} ({formatINR(d.beforeLoan)}) →{' '}
+                  {formatOutcomeLabel(d.afterOutcome, t)} ({formatINR(d.afterLoan)})
                 </p>
               </div>
             ))}

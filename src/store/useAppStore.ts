@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { DEFAULT_CONFIG, cloneConfig } from '../config';
 import schemesData from '../data/schemes.json';
 import { createAuditEntry } from '../engine/audit';
+import { formatINR } from '../engine/format';
 import type {
   AppConfig,
   AuditAction,
@@ -177,7 +178,7 @@ export const useAppStore = create<AppState>()(
         await get().appendAudit(
           'recommendation_generated',
           `Loaded synthetic persona: ${personaLabel}`,
-          `purpose:${profile.purpose}, cost:${profile.projectCost ?? 0}, income:${profile.annualFamilyIncome ?? 0}`,
+          `purpose:${profile.purpose}, cost:${formatINR(profile.projectCost ?? 0)}, income:${formatINR(profile.annualFamilyIncome ?? 0)}`,
           `district:${profile.district ?? 'none'}`,
         );
       },

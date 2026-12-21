@@ -32,6 +32,26 @@
     "offlineReady": "Private · No login",
     "onDeviceBadge": "Private · No login"
   },
+  "units": {
+    "perAnnum": "p.a.",
+    "monthsShort": "mo"
+  },
+  "fields": {
+    "purpose": "Loan purpose",
+    "projectType": "Business activity",
+    "projectCost": "Project cost",
+    "marginMoney": "Margin money",
+    "annualFamilyIncome": "Annual family income",
+    "householdSize": "Household size",
+    "category": "Social category",
+    "state": "State",
+    "district": "District",
+    "pinCode": "PIN code",
+    "educationCourse": "Course name",
+    "educationInstitution": "Institution name",
+    "incomeLimit": "Income limit",
+    "npaCutoff": "NPA cutoff"
+  },
   "nav": {
     "home": "Home",
     "consent": "Consent",
@@ -324,7 +344,7 @@
   },
   "explain": {
     "schemeSelectedTitle": "Scheme Routing Decision",
-    "schemeSelectedDetail": "Matched {{schemeName}} at {{rate}}% p.a. for {{tenure}} months (incl. {{moratorium}}-month moratorium), loan capped at ₹{{cap}}.",
+    "schemeSelectedDetail": "Matched {{schemeName}} at {{rate}}% p.a. for {{tenure}} months (incl. {{moratorium}}-month moratorium), loan capped at {{cap}}.",
     "schemeBlockedDetail": "Cost fits {{schemeName}}, but an eligibility rule failed. See the counterfactuals below.",
     "notCoveredTitle": "Outside Covered Cost Range",
     "notCoveredDetail": "Projects above the maximum ceiling are not covered under these concessional schemes."
@@ -641,7 +661,7 @@
   "officer": {
     "title": "Channel-Partner Officer Dashboard",
     "subtitle": "Demo-only view with synthetic incoming applications, anonymous aggregate charts, and live config editing.",
-    "demoBanner": "Demo Mode (Variation D): All applications below are synthetic. Editing scheme parameters updates /result, /calculator, and /partners live across the entire app.",
+    "demoBanner": "Officer Demo Mode: All applications below are synthetic. Editing scheme parameters updates /result, /calculator, and /partners live across the entire app.",
     "applicationsTitle": "Incoming Synthetic Applications",
     "filterScheme": "Filter by scheme",
     "allSchemes": "All",

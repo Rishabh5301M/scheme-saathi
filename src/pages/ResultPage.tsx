@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { buildAmortizationSchedule } from '../engine/emi';
 import { buildExplanationTrace } from '../engine/explain';
 import { formatINR, parseNumericInput } from '../engine/format';
+import { formatFieldLabel, formatOutcomeLabel } from '../utils/labels';
 import { recommendScheme } from '../engine/recommend';
 import type { Profile, RuleResult } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
@@ -218,13 +219,13 @@ export function ResultPage() {
             <div className="rounded-xl bg-white p-3 border border-indigo-100">
               <div className="text-xs font-bold text-slate-500">{t('result.before')}</div>
               <div className="font-bold text-slate-900">
-                {snapshot.beforeOutcome} • {formatINR(snapshot.beforeLoan)}
+                {formatOutcomeLabel(snapshot.beforeOutcome, t)} · {formatINR(snapshot.beforeLoan)}
               </div>
             </div>
             <div className="rounded-xl bg-white p-3 border border-indigo-200">
               <div className="text-xs font-bold text-indigo-700">{t('result.after')}</div>
               <div className="font-bold text-indigo-900">
-                {snapshot.afterOutcome} • {formatINR(snapshot.afterLoan)}
+                {formatOutcomeLabel(snapshot.afterOutcome, t)} · {formatINR(snapshot.afterLoan)}
               </div>
             </div>
           </div>
@@ -313,7 +314,7 @@ export function ResultPage() {
               <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
                 <div className="text-xs font-medium text-slate-600">{t('result.interestRate')}</div>
                 <div className="mt-1 text-xl font-bold text-slate-900">
-                  {rec.scheme.annualRate}% p.a.
+                  {rec.scheme.annualRate}% {t('units.perAnnum')}
                 </div>
               </div>
               <div className="rounded-2xl border border-surface-border bg-surface-base p-4">
@@ -473,7 +474,7 @@ export function ResultPage() {
 
             <div>
               <label htmlFor="dispute-val" className="block text-sm font-bold text-slate-900">
-                {t('result.disputeNewValue')} ({dispute.field})
+                {t('result.disputeNewValue')} ({formatFieldLabel(dispute.field, t)})
               </label>
               {dispute.field === 'category' ? (
                 <select

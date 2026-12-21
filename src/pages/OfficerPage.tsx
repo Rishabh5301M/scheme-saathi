@@ -13,6 +13,7 @@ import {
 import appsData from '../data/officerApplications.json';
 import { cloneConfig } from '../config';
 import { formatINR } from '../engine/format';
+import { formatOutcomeLabel } from '../utils/labels';
 import type { AppConfig, OfficerApplication, Scheme, SchemeId } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
 
@@ -45,15 +46,22 @@ export function OfficerPage() {
     for (const app of applications) {
       counts[app.schemeId] = (counts[app.schemeId] ?? 0) + 1;
     }
-    return Object.entries(counts).map(([name, count]) => ({ name, count }));
-  }, []);
+    return Object.entries(counts).map(([key, count]) => ({
+      name: formatOutcomeLabel(key, t),
+      count,
+    }));
+  }, [t]);
 
   const byDistrictData = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const app of applications) {
       counts[app.district] = (counts[app.district] ?? 0) + 1;
     }
-    return Object.entries(counts).map(([district, count]) => ({ district, count }));
+    return Object.entries(counts).map(([district, count]) => ({
+      district: district === 'Bengaluru Urban' ? 'Bengaluru' : district,
+      fullDistrict: district,
+      count,
+    }));
   }, []);
 
   const updateDraftScheme = (id: SchemeId, patch: Partial<Scheme>) => {
@@ -121,7 +129,7 @@ export function OfficerPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={bySchemeData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} angle={-18} textAnchor="end" height={48} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="count" fill="#0F5C5C" radius={[6, 6, 0, 0]} />
@@ -136,7 +144,7 @@ export function OfficerPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={byDistrictData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
-                  <XAxis dataKey="district" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="district" interval={0} tick={{ fontSize: 10 }} angle={-25} textAnchor="end" height={56} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="count" fill="#D97706" radius={[6, 6, 0, 0]} />
@@ -163,7 +171,7 @@ export function OfficerPage() {
                     : 'border-surface-border bg-white text-slate-700'
                 }`}
               >
-                {key === 'all' ? t('officer.allSchemes') : key}
+                {key === 'all' ? t('officer.allSchemes') : formatOutcomeLabel(key, t)}
               </button>
             ))}
           </div>
@@ -187,7 +195,9 @@ export function OfficerPage() {
                 <td className="py-2.5 pr-2 font-mono font-bold">{app.id}</td>
                 <td className="py-2.5 px-2 font-semibold">{app.applicantAlias}</td>
                 <td className="py-2.5 px-2">{app.district}, {app.state}</td>
-                <td className="py-2.5 px-2 uppercase font-semibold text-brand-700">{app.schemeId}</td>
+                <td className="py-2.5 px-2 font-semibold text-brand-700">
+                  {formatOutcomeLabel(app.schemeId, t)}
+                </td>
                 <td className="py-2.5 px-2 text-right">{formatINR(app.projectCost)}</td>
                 <td className="py-2.5 px-2 text-right">{formatINR(app.requestedLoan)}</td>
                 <td className="py-2.5 pl-2">

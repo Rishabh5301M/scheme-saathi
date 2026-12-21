@@ -15,7 +15,6 @@ import { formatINR } from '../engine/format';
 import { calculateLoanBreakdown, recommendScheme } from '../engine/recommend';
 import type { Persona } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
-import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { ReadAloudButton } from '../components/common/ReadAloudButton';
 import { SourceBadge } from '../components/common/SourceBadge';
 
@@ -115,7 +114,6 @@ export function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <LanguageSwitcher size="sm" />
             <ReadAloudButton text={`${t('landing.heroTitle')}. ${t('landing.heroSubtitle')}`} />
             <Link
               to="/consent"
@@ -212,14 +210,16 @@ export function LandingPage() {
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-ink-secondary">{t('landing.passbookRate')}</dt>
                 <dd className="font-mono font-medium text-ink-primary tabular-nums">
-                  {previewScheme ? `${previewScheme.annualRate.toFixed(1)}% p.a.` : '—'}
+                  {previewScheme
+                    ? `${previewScheme.annualRate.toFixed(1)}% ${t('units.perAnnum')}`
+                    : '—'}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-ink-secondary">{t('landing.passbookTenure')}</dt>
                 <dd className="font-mono font-medium text-ink-primary tabular-nums">
                   {previewScheme
-                    ? `${previewScheme.tenureMonths} mo (${previewScheme.moratoriumMonths} mo)`
+                    ? `${previewScheme.tenureMonths} ${t('units.monthsShort')} (${previewScheme.moratoriumMonths} ${t('units.monthsShort')})`
                     : '—'}
                 </dd>
               </div>
@@ -250,7 +250,7 @@ export function LandingPage() {
       {/* Key Scheme Figures Ledger Strip */}
       <section
         aria-label={t('landing.quickStatsTitle')}
-        className="hc-surface grid grid-cols-2 divide-y divide-paper-border rounded-2xl border border-paper-border bg-paper-card sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+        className="hc-surface grid grid-cols-2 rounded-2xl border border-paper-border bg-paper-card lg:grid-cols-4"
       >
         {[
           { idx: '01', label: t('landing.statIncome'), value: formatINR(config.incomeLimitAnnual) },
@@ -269,13 +269,20 @@ export function LandingPage() {
             label: t('landing.statMargin'),
             value: `${Math.round(config.minMarginShare * 100)}%`,
           },
-        ].map((stat) => (
-          <div key={stat.idx} className="p-5">
+        ].map((stat, i) => (
+          <div
+            key={stat.idx}
+            className={`px-4 py-5 sm:p-6 ${
+              i % 2 === 1 ? 'border-l border-paper-border' : ''
+            } ${i >= 2 ? 'border-t border-paper-border lg:border-t-0' : ''} ${
+              i > 0 ? 'lg:border-l lg:border-paper-border' : ''
+            }`}
+          >
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <span className="font-mono tabular-nums">{stat.idx}</span>
               <span>{stat.label}</span>
             </div>
-            <div className="mt-2 font-mono text-2xl font-medium tracking-tight text-ink-primary tabular-nums">
+            <div className="mt-2 font-mono text-lg font-medium tracking-tight text-ink-primary tabular-nums sm:text-2xl">
               {stat.value}
             </div>
           </div>

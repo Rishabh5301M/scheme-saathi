@@ -31,7 +31,7 @@ export function PartnersPage() {
   const setSelectedPartner = useAppStore((s) => s.setSelectedPartner);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [selectedTypes, setSelectedTypes] = useState<PartnerType[]>([]);
+  const [selectedType, setSelectedType] = useState<PartnerType | 'ALL'>('ALL');
   const [showExcluded, setShowExcluded] = useState(false);
   const [applyRadius, setApplyRadius] = useState(false);
   const [pinInput, setPinInput] = useState(profile.pinCode ?? '');
@@ -52,24 +52,26 @@ export function PartnersPage() {
       ? { lat: profile.lat, lng: profile.lng }
       : null;
 
-  const { eligible, excluded } = useMemo(
-    () =>
-      evaluatePartners({
-        partners: allPartners,
-        schemeId: activeSchemeId,
-        config,
-        userCoords,
-        selectedTypes,
-        applyRadiusFilter: applyRadius,
-      }),
-    [activeSchemeId, config, userCoords, selectedTypes, applyRadius],
+  const activeTypes = useMemo<PartnerType[]>(
+    () => (selectedType === 'ALL' ? [] : [selectedType]),
+    [selectedType],
   );
 
-  const toggleType = (type: PartnerType) => {
-    setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((tItem) => tItem !== type) : [...prev, type],
-    );
-  };
+  const { eligible, excluded } = useMemo(() => {
+    const result = evaluatePartners({
+      partners: allPartners,
+      schemeId: activeSchemeId,
+      config,
+      userCoords,
+      selectedTypes: activeTypes,
+      applyRadiusFilter: applyRadius,
+    });
+    if (selectedType === 'ALL') return result;
+    return {
+      eligible: result.eligible.filter((e) => e.partner.type === selectedType),
+      excluded: result.excluded.filter((e) => e.partner.type === selectedType),
+    };
+  }, [activeSchemeId, config, userCoords, activeTypes, selectedType, applyRadius]);
 
   const handleUseLocation = () => {
     if (!navigator.geolocation) {
@@ -214,9 +216,9 @@ export function PartnersPage() {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setSelectedTypes([])}
+              onClick={() => setSelectedType('ALL')}
               className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-bold ${
-                selectedTypes.length === 0
+                selectedType === 'ALL'
                   ? 'border-brand-600 bg-brand-600 text-white'
                   : 'border-surface-border bg-white text-slate-700'
               }`}
@@ -224,12 +226,13 @@ export function PartnersPage() {
               {t('partners.filterAll')}
             </button>
             {PARTNER_TYPES.map((type) => {
-              const active = selectedTypes.includes(type);
+              const active = selectedType === type;
               return (
                 <button
                   key={type}
                   type="button"
-                  onClick={() => toggleType(type)}
+                  aria-pressed={active}
+                  onClick={() => setSelectedType(active ? 'ALL' : type)}
                   className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-bold ${
                     active
                       ? 'border-brand-600 bg-brand-50 text-brand-800'

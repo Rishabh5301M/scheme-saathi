@@ -98,6 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMoreOpen(false);
     setA11yOpen(false);
     setMobileDrawerOpen(false);
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   useEffect(() => {

@@ -5,11 +5,13 @@ import type { Scheme } from '../src/engine/types';
 import {
   buildAmortizationSchedule,
   checkAffordability,
+  clampMarginMoney,
   reverseFromSavings,
   reverseFromTargetEmi,
   scheduleToCsv,
   simulatePrepayment,
 } from '../src/engine/emi';
+import { calculateLoanBreakdown } from '../src/engine/recommend';
 
 const schemes = schemesData as Scheme[];
 
@@ -134,5 +136,38 @@ describe('EMI and amortization engine', () => {
     expect(lines[0]).toContain('Month,Phase');
     expect(lines).toHaveLength(14); // header + 12 months + total
     expect(lines[13].startsWith('TOTAL,')).toBe(true);
+  });
+
+  it('REGRESSION: clamps stale marginMoney when projectCost drops so loan/EMI/schedule never zero out', () => {
+    const termScheme = schemes.find((s) => s.id === 'term')!;
+    const highCostMargin = 260000; // valid when cost was e.g. ₹12,00,000
+    const reducedCost = 200000; // drops to ₹2,00,000
+
+    const clampedMargin = clampMarginMoney(
+      reducedCost,
+      highCostMargin,
+      DEFAULT_CONFIG.minMarginShare,
+    );
+    expect(clampedMargin).toBe(100000); // clamped to 50% max of ₹2,00,000
+
+    const breakdown = calculateLoanBreakdown(reducedCost, termScheme, DEFAULT_CONFIG, clampedMargin);
+    expect(breakdown.loanAmount).toBe(100000);
+
+    const schedule = buildAmortizationSchedule({
+      principal: breakdown.loanAmount,
+      annualRate: termScheme.annualRate,
+      tenureMonths: termScheme.tenureMonths,
+      moratoriumMonths: termScheme.moratoriumMonths,
+      moratoriumMode: 'interest-only',
+    });
+
+    expect(schedule.monthlyEmi).toBeGreaterThan(0);
+    expect(schedule.totalInterest).toBeGreaterThan(0);
+    expect(schedule.totalPayable).toBeGreaterThan(breakdown.loanAmount);
+    expect(schedule.schedule).toHaveLength(84);
+    expect(schedule.schedule.every((row) => row.emi > 0)).toBe(true);
+
+    // Also verify upward clamping when margin is below 10%
+    expect(clampMarginMoney(200000, 5000, DEFAULT_CONFIG.minMarginShare)).toBe(20000);
   });
 });

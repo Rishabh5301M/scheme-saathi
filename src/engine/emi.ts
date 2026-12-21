@@ -11,6 +11,19 @@ import type {
   Scheme,
 } from './types';
 
+export function clampMarginMoney(
+  cost: number,
+  margin: number,
+  minMarginShare: number,
+  maxMarginShare = 0.5,
+): number {
+  if (!Number.isFinite(cost) || cost <= 0) return 0;
+  const minMargin = Math.round(cost * minMarginShare);
+  const maxMargin = Math.max(minMargin, Math.round(cost * maxMarginShare));
+  if (!Number.isFinite(margin)) return minMargin;
+  return Math.min(maxMargin, Math.max(minMargin, Math.round(margin)));
+}
+
 export function computeReducingEmi(principal: number, annualRatePct: number, months: number): number {
   if (principal <= 0 || months <= 0) return 0;
   const r = annualRatePct / 12 / 100;

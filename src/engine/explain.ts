@@ -1,3 +1,4 @@
+import { formatINR } from './format';
 import type { ExplainTraceStep, RecommendationResult } from './types';
 
 export function buildExplanationTrace(recommendation: RecommendationResult): ExplainTraceStep[] {
@@ -26,7 +27,7 @@ export function buildExplanationTrace(recommendation: RecommendationResult): Exp
         rate: recommendation.scheme.annualRate,
         tenure: recommendation.scheme.tenureMonths,
         moratorium: recommendation.scheme.moratoriumMonths,
-        cap: recommendation.scheme.loanCap,
+        cap: formatINR(recommendation.scheme.loanCap),
       },
       source: recommendation.scheme.source,
     });

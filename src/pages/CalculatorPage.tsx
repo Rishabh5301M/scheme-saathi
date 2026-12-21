@@ -16,6 +16,7 @@ import {
 import {
   buildAmortizationSchedule,
   checkAffordability,
+  clampMarginMoney,
   reverseFromSavings,
   reverseFromTargetEmi,
   scheduleToCsv,
@@ -34,8 +35,11 @@ export function CalculatorPage() {
   const config = useAppStore((s) => s.config);
   const schemes = useAppStore((s) => s.schemes);
 
-  const [cost, setCost] = useState<number>(profile.projectCost ?? 140000);
-  const [margin, setMargin] = useState<number>(profile.marginMoney ?? 15000);
+  const initialCost = profile.projectCost ?? 140000;
+  const [cost, setCost] = useState<number>(initialCost);
+  const [margin, setMargin] = useState<number>(() =>
+    clampMarginMoney(initialCost, profile.marginMoney ?? 15000, config.minMarginShare),
+  );
   const [moratoriumMode, setMoratoriumMode] = useState<MoratoriumMode>(config.defaultMoratoriumMode);
   const [purposeMode, setPurposeMode] = useState<'business' | 'education'>(profile.purpose);
   const [eduRate, setEduRate] = useState<number>(config.defaultEducationRatePct);
@@ -51,6 +55,8 @@ export function CalculatorPage() {
   const [revSavings, setRevSavings] = useState<number>(25000);
   const [revTargetEmi, setRevTargetEmi] = useState<number>(5000);
 
+  const safeMargin = clampMarginMoney(cost, margin, config.minMarginShare);
+
   const activeRec = useMemo(
     () =>
       recommendScheme(
@@ -58,12 +64,12 @@ export function CalculatorPage() {
           ...profile,
           purpose: purposeMode,
           projectCost: cost,
-          marginMoney: margin,
+          marginMoney: safeMargin,
         },
         config,
         schemes,
       ),
-    [profile, purposeMode, cost, margin, config, schemes],
+    [profile, purposeMode, cost, safeMargin, config, schemes],
   );
 
   const activeScheme = activeRec.scheme;
@@ -74,8 +80,8 @@ export function CalculatorPage() {
 
   const breakdown = useMemo(() => {
     if (!activeScheme) return { loanAmount: 0, marginRequired: cost };
-    return calculateLoanBreakdown(cost, activeScheme, config, margin);
-  }, [cost, activeScheme, config, margin]);
+    return calculateLoanBreakdown(cost, activeScheme, config, safeMargin);
+  }, [cost, activeScheme, config, safeMargin]);
 
   const schedule = useMemo(
     () =>
@@ -122,15 +128,12 @@ export function CalculatorPage() {
 
   const handleCostChange = (nextCost: number) => {
     const prevScheme = activeScheme?.id;
+    const clampedMargin = clampMarginMoney(nextCost, margin, config.minMarginShare);
     setCost(nextCost);
-    updateProfile({ projectCost: nextCost });
-    const minM = Math.ceil(nextCost * config.minMarginShare);
-    if (margin < minM) {
-      setMargin(minM);
-      updateProfile({ marginMoney: minM });
-    }
+    setMargin(clampedMargin);
+    updateProfile({ projectCost: nextCost, marginMoney: clampedMargin });
     const nextRec = recommendScheme(
-      { ...profile, purpose: purposeMode, projectCost: nextCost, marginMoney: Math.max(margin, minM) },
+      { ...profile, purpose: purposeMode, projectCost: nextCost, marginMoney: clampedMargin },
       config,
       schemes,
     );
@@ -274,17 +277,17 @@ export function CalculatorPage() {
               <label htmlFor="calc-margin" className="text-sm font-bold text-slate-900">
                 {t('calculator.marginMoney')}
               </label>
-              <span className="text-base font-extrabold text-slate-900">{formatINR(margin)}</span>
+              <span className="text-base font-extrabold text-slate-900">{formatINR(safeMargin)}</span>
             </div>
             <input
               id="calc-margin"
               type="range"
-              min={Math.ceil(cost * config.minMarginShare)}
-              max={Math.max(Math.ceil(cost * 0.5), Math.ceil(cost * config.minMarginShare) + 1000)}
+              min={Math.round(cost * config.minMarginShare)}
+              max={Math.max(Math.round(cost * 0.5), Math.round(cost * config.minMarginShare))}
               step={1000}
-              value={Math.max(margin, Math.ceil(cost * config.minMarginShare))}
+              value={safeMargin}
               onChange={(e) => {
-                const v = Number(e.target.value);
+                const v = clampMarginMoney(cost, Number(e.target.value), config.minMarginShare);
                 setMargin(v);
                 updateProfile({ marginMoney: v });
               }}
@@ -299,7 +302,7 @@ export function CalculatorPage() {
                 {t('calculator.tenureMonths')}
               </label>
               <span className="text-base font-extrabold text-slate-900">
-                {effectiveTenure} mo
+                {effectiveTenure} {t('units.monthsShort')}
               </span>
             </div>
             <input
@@ -340,7 +343,7 @@ export function CalculatorPage() {
               <div>
                 <div className="flex justify-between text-xs font-bold text-slate-800">
                   <label htmlFor="edu-mor-slider">{t('calculator.eduMoratorium')}</label>
-                  <span>{eduMoratorium} mo</span>
+                  <span>{eduMoratorium} {t('units.monthsShort')}</span>
                 </div>
                 <input
                   id="edu-mor-slider"
@@ -419,7 +422,7 @@ export function CalculatorPage() {
             <div className="hc-surface rounded-2xl border border-surface-border bg-white p-4">
               <div className="text-xs font-medium text-slate-500">{t('calculator.repaymentMonths')}</div>
               <div className="mt-1 text-xl font-bold text-slate-900">
-                {effectiveMoratorium}m + {schedule.repaymentMonths}m
+                {effectiveMoratorium} {t('units.monthsShort')} + {schedule.repaymentMonths} {t('units.monthsShort')}
               </div>
             </div>
             <div className="hc-surface rounded-2xl border border-surface-border bg-white p-4">
@@ -486,7 +489,7 @@ export function CalculatorPage() {
                   <BarChart data={chartData.slice(0, 24)}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
                     <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => `${Math.round(v / 1000)}k`} />
+                    <YAxis width={68} tick={{ fontSize: 10 }} tickFormatter={(v: number) => formatINR(v)} />
                     <Tooltip formatter={(v: number) => formatINR(v)} />
                     <Legend />
                     <Bar dataKey="principal" name={t('calculator.principalLabel')} stackId="a" fill="#0F5C5C" />
@@ -499,7 +502,7 @@ export function CalculatorPage() {
                   <AreaChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD2" />
                     <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => formatCompactINR(v)} />
+                    <YAxis width={82} tick={{ fontSize: 10 }} tickFormatter={(v: number) => formatINR(v)} />
                     <Tooltip formatter={(v: number) => formatINR(v)} />
                     <Area
                       type="monotone"
@@ -558,7 +561,9 @@ export function CalculatorPage() {
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-emerald-50 p-3 text-center">
               <div className="text-[11px] font-medium text-emerald-800">{t('calculator.prepayMonthsSaved')}</div>
-              <div className="text-xl font-extrabold text-emerald-900">{prepayResult.monthsSaved} mo</div>
+              <div className="text-xl font-extrabold text-emerald-900">
+                {prepayResult.monthsSaved} {t('units.monthsShort')}
+              </div>
             </div>
             <div className="rounded-xl bg-brand-50 p-3 text-center">
               <div className="text-[11px] font-medium text-brand-800">{t('calculator.prepayInterestSaved')}</div>
@@ -568,7 +573,9 @@ export function CalculatorPage() {
             </div>
             <div className="rounded-xl bg-surface-base p-3 text-center">
               <div className="text-[11px] font-medium text-slate-600">{t('calculator.prepayNewDuration')}</div>
-              <div className="text-xl font-extrabold text-slate-900">{prepayResult.newTotalMonths} mo</div>
+              <div className="text-xl font-extrabold text-slate-900">
+                {prepayResult.newTotalMonths} {t('units.monthsShort')}
+              </div>
             </div>
           </div>
         </section>
@@ -660,7 +667,7 @@ export function CalculatorPage() {
               <td className="py-2.5 pr-3 font-semibold text-slate-600">{t('calculator.cmpRate')}</td>
               {schemes.map((s) => (
                 <td key={s.id} className="py-2.5 px-3 font-bold text-brand-700">
-                  {s.annualRate}% p.a.
+                  {s.annualRate}% {t('units.perAnnum')}
                   {s.minRate && s.maxRate ? ` (${s.minRate}–${s.maxRate}%)` : ''}
                 </td>
               ))}
@@ -668,13 +675,13 @@ export function CalculatorPage() {
             <tr>
               <td className="py-2.5 pr-3 font-semibold text-slate-600">{t('calculator.cmpTenure')}</td>
               {schemes.map((s) => (
-                <td key={s.id} className="py-2.5 px-3">{s.tenureMonths} mo</td>
+                <td key={s.id} className="py-2.5 px-3">{s.tenureMonths} {t('units.monthsShort')}</td>
               ))}
             </tr>
             <tr>
               <td className="py-2.5 pr-3 font-semibold text-slate-600">{t('calculator.cmpMoratorium')}</td>
               {schemes.map((s) => (
-                <td key={s.id} className="py-2.5 px-3">{s.moratoriumMonths} mo</td>
+                <td key={s.id} className="py-2.5 px-3">{s.moratoriumMonths} {t('units.monthsShort')}</td>
               ))}
             </tr>
             <tr>

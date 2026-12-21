@@ -144,8 +144,8 @@ export function WizardPage() {
     await appendAudit(
       'recommendation_generated',
       `Wizard completed → ${rec.outcome}`,
-      `purpose:${profile.purpose}, cost:${profile.projectCost ?? 0}, income:${profile.annualFamilyIncome ?? 0}`,
-      `outcome:${rec.outcome}, loan:${rec.loanAmount}`,
+      `purpose:${profile.purpose}, cost:${formatINR(profile.projectCost ?? 0)}, income:${formatINR(profile.annualFamilyIncome ?? 0)}`,
+      `outcome:${rec.outcome}, loan:${formatINR(rec.loanAmount)}`,
     );
     navigate('/result');
   };
