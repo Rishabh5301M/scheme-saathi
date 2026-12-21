@@ -5,14 +5,26 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#EEF7F7',
-          100: '#D4ECEC',
-          200: '#A9D9D9',
-          500: '#167A7A',
+          50: '#EEF5F4',
+          100: '#D8EAE8',
+          200: '#B4D4D1',
+          500: '#146F6F',
           600: '#0F5C5C',
           700: '#0B4646',
-          800: '#083535',
+          800: '#083434',
           900: '#062626',
+        },
+        paper: {
+          base: '#F7F4EE',
+          card: '#FDFBF7',
+          raised: '#EFE9DF',
+          border: 'rgba(31, 27, 22, 0.10)',
+          rule: 'rgba(31, 27, 22, 0.18)',
+        },
+        ink: {
+          primary: '#1F1B16',
+          secondary: '#5E554A',
+          muted: '#6F665B',
         },
         saffron: {
           50: '#FFFBEB',
@@ -23,21 +35,25 @@ export default {
           700: '#92400E',
         },
         surface: {
-          base: '#F8F6F1',
-          card: '#FFFFFF',
-          muted: '#F1EDE4',
-          border: '#E2DDD2',
+          base: '#F7F4EE',
+          card: '#FDFBF7',
+          muted: '#EFE9DF',
+          border: 'rgba(31, 27, 22, 0.10)',
         },
       },
       fontFamily: {
         sans: [
-          '"Plus Jakarta Sans"',
+          '"Instrument Sans"',
           '"Noto Sans Devanagari"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
           'sans-serif',
         ],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      transitionTimingFunction: {
+        passbook: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

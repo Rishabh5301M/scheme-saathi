@@ -3,14 +3,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Briefcase,
-  CheckCircle2,
+  Check,
   GraduationCap,
+  Info,
   LocateFixed,
   MessageSquare,
   Milk,
   Scissors,
   ShoppingBag,
-  Sparkles,
   Sprout,
   Store,
   Truck,
@@ -21,7 +21,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { INDIAN_STATES_DISTRICTS, PIN_COORDINATES } from '../config';
 import { formatINR, parseNumericInput } from '../engine/format';
-import { recommendScheme } from '../engine/recommend';
+import { calculateLoanBreakdown, recommendScheme } from '../engine/recommend';
+import { resolveRawScheme } from '../engine/eligibility';
 import { reverseFromSavings } from '../engine/emi';
 import type { Category, ProjectType } from '../engine/types';
 import { useAppStore } from '../store/useAppStore';
@@ -38,6 +39,22 @@ const PROJECT_TYPES: Array<{ id: ProjectType; icon: typeof Store }> = [
   { id: 'farming_allied', icon: Sprout },
   { id: 'other', icon: Store },
 ];
+
+const INPUT_CLS =
+  'tap-target w-full rounded-lg border border-paper-border bg-paper-card px-4 py-2.5 text-base font-medium text-ink-primary placeholder:text-ink-muted/70 transition-colors duration-150 ease-passbook disabled:bg-paper-raised disabled:text-ink-muted';
+
+const NUMERIC_INPUT_CLS = `${INPUT_CLS} font-mono tabular-nums`;
+
+function formatIndianWords(value: number, lakhLabel: string, croreLabel: string): string {
+  const inr = formatINR(value);
+  if (value >= 10000000) {
+    return `${inr} · ${(value / 10000000).toFixed(2)} ${croreLabel}`;
+  }
+  if (value >= 100000) {
+    return `${inr} · ${(value / 100000).toFixed(2)} ${lakhLabel}`;
+  }
+  return inr;
+}
 
 export function WizardPage() {
   const { t } = useTranslation();
@@ -64,6 +81,9 @@ export function WizardPage() {
     t('wizard.steps.review'),
   ];
 
+  const lakhUnit = t('wizard.lakhUnit');
+  const croreUnit = t('wizard.croreUnit');
+
   const states = Object.keys(INDIAN_STATES_DISTRICTS);
   const selectedState = profile.state && INDIAN_STATES_DISTRICTS[profile.state] ? profile.state : '';
   const districtOptions = selectedState ? INDIAN_STATES_DISTRICTS[selectedState] : [];
@@ -73,10 +93,26 @@ export function WizardPage() {
       ? reverseFromSavings(profile.marginMoney ?? 0, config, schemes)
       : null;
 
+  const liveScheme = resolveRawScheme(profile, config, schemes);
+  const liveBreakdown =
+    liveScheme && (profile.projectCost ?? 0) > 0
+      ? calculateLoanBreakdown(profile.projectCost ?? 0, liveScheme, config, profile.marginMoney)
+      : null;
+
+  const translateCategory = (cat?: Category): string => {
+    if (cat === 'SC') return t('wizard.categorySc');
+    if (cat === 'other') return t('wizard.categoryOther');
+    return t('wizard.categoryUndisclosed');
+  };
+
   const validateStep = (step: number): boolean => {
     setErrorMsg(null);
     if (step === 1) {
-      if (profile.purpose === 'education' && consent.scopes.education && !profile.educationCourse?.trim()) {
+      if (
+        profile.purpose === 'education' &&
+        consent.scopes.education &&
+        !profile.educationCourse?.trim()
+      ) {
         setErrorMsg(t('wizard.valCourseRequired'));
         return false;
       }
@@ -160,100 +196,139 @@ export function WizardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="mx-auto max-w-3xl space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-primary sm:text-3xl">
             {t('wizard.title')}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{t('wizard.subtitle')}</p>
+          <p className="mt-1 text-sm text-ink-secondary">{t('wizard.subtitle')}</p>
         </div>
         <Link
           to="/chat"
-          className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+          className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-card px-3.5 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary"
         >
-          <MessageSquare className="h-4 w-4" />
+          <MessageSquare className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
           <span>{t('wizard.switchToChat')}</span>
         </Link>
       </div>
 
-      {/* Progress bar */}
-      <div className="hc-surface rounded-2xl border border-surface-border bg-white p-4">
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-600">
-          <span>{t('wizard.stepProgress', { current: wizardStep + 1, total: 5 })}</span>
-          <span className="inline-flex items-center gap-1 text-emerald-700">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {t('wizard.savedNote')}
+      {/* Stepped Ledger Progress Rail */}
+      <div className="hc-surface rounded-2xl border border-paper-border bg-paper-card p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between text-xs text-ink-secondary">
+          <span className="font-mono tabular-nums">
+            {t('wizard.stepProgress', { current: wizardStep + 1, total: 5 })}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-ink-muted">
+            <Check className="h-3.5 w-3.5 text-emerald-700" strokeWidth={1.5} />
+            <span>{t('wizard.savedNote')}</span>
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
-          {stepLabels.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setWizardStep(idx)}
-              className="text-left"
-              aria-label={label}
-            >
-              <div
-                className={`h-2 rounded-full transition ${
-                  idx <= wizardStep ? 'bg-brand-600' : 'bg-surface-muted'
-                }`}
-              />
-              <span
-                className={`mt-1 hidden truncate text-[11px] font-semibold sm:block ${
-                  idx === wizardStep ? 'text-brand-700' : 'text-slate-500'
-                }`}
+        <div className="grid grid-cols-5 gap-2">
+          {stepLabels.map((label, idx) => {
+            const active = idx === wizardStep;
+            const completed = idx < wizardStep;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setWizardStep(idx)}
+                className="flex min-h-[44px] flex-col items-start text-left"
+                aria-current={active ? 'step' : undefined}
+                aria-label={`${idx + 1}. ${label}`}
               >
-                {label}
-              </span>
-            </button>
-          ))}
+                <div
+                  className={`h-1.5 w-full rounded-full transition-colors duration-150 ease-passbook ${
+                    active || completed ? 'bg-brand-600' : 'bg-paper-raised'
+                  }`}
+                />
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span
+                    className={`font-mono text-xs tabular-nums ${
+                      active ? 'font-medium text-brand-700' : 'text-ink-muted'
+                    }`}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={`hidden truncate text-xs sm:inline ${
+                      active ? 'font-medium text-ink-primary' : 'text-ink-muted'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Active step card */}
-      <section className="hc-surface rounded-2xl border border-surface-border bg-white p-5 shadow-sm sm:p-6 space-y-5">
+      {/* Active step ledger card */}
+      <section className="hc-surface space-y-6 rounded-2xl border border-paper-border bg-paper-card p-5 sm:p-8">
         {/* Step 0: Purpose */}
         {wizardStep === 0 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">{t('wizard.purposeQuestion')}</h2>
+            <h2 className="text-lg font-medium text-ink-primary">{t('wizard.purposeQuestion')}</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
+                aria-pressed={profile.purpose === 'business'}
                 onClick={() => updateProfile({ purpose: 'business' })}
-                className={`tap-target flex flex-col items-start rounded-2xl border-2 p-5 text-left transition ${
+                className={`tap-target flex flex-col items-start rounded-xl border p-5 text-left transition-colors duration-150 ease-passbook ${
                   profile.purpose === 'business'
                     ? 'border-brand-600 bg-brand-50'
-                    : 'border-surface-border bg-white hover:bg-surface-base'
+                    : 'border-paper-border bg-paper-card hover:bg-paper-base'
                 }`}
               >
-                <Briefcase className="mb-2 h-7 w-7 text-brand-700" />
-                <span className="text-base font-bold text-slate-900">
+                <div className="mb-3 flex w-full items-center justify-between">
+                  <Briefcase
+                    className={`h-[18px] w-[18px] ${
+                      profile.purpose === 'business' ? 'text-brand-700' : 'text-ink-muted'
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                  {profile.purpose === 'business' && (
+                    <Check className="h-4 w-4 text-brand-700" strokeWidth={1.5} />
+                  )}
+                </div>
+                <span className="text-base font-medium text-ink-primary">
                   {t('wizard.purposeBusiness')}
                 </span>
-                <span className="mt-1 text-xs text-slate-600">
+                <span className="mt-1 text-xs leading-relaxed text-ink-secondary">
                   {t('wizard.purposeBusinessDesc')}
                 </span>
               </button>
 
               <button
                 type="button"
+                aria-pressed={profile.purpose === 'education'}
                 onClick={() => updateProfile({ purpose: 'education' })}
-                className={`tap-target flex flex-col items-start rounded-2xl border-2 p-5 text-left transition ${
+                className={`tap-target flex flex-col items-start rounded-xl border p-5 text-left transition-colors duration-150 ease-passbook ${
                   profile.purpose === 'education'
                     ? 'border-brand-600 bg-brand-50'
-                    : 'border-surface-border bg-white hover:bg-surface-base'
+                    : 'border-paper-border bg-paper-card hover:bg-paper-base'
                 }`}
               >
-                <GraduationCap className="mb-2 h-7 w-7 text-indigo-700" />
+                <div className="mb-3 flex w-full items-center justify-between">
+                  <GraduationCap
+                    className={`h-[18px] w-[18px] ${
+                      profile.purpose === 'education' ? 'text-brand-700' : 'text-ink-muted'
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                  {profile.purpose === 'education' && (
+                    <Check className="h-4 w-4 text-brand-700" strokeWidth={1.5} />
+                  )}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-bold text-slate-900">
+                  <span className="text-base font-medium text-ink-primary">
                     {t('wizard.purposeEducation')}
                   </span>
                   <SourceBadge source="assumption" />
                 </div>
-                <span className="mt-1 text-xs text-slate-600">
+                <span className="mt-1 text-xs leading-relaxed text-ink-secondary">
                   {t('wizard.purposeEducationDesc')}
                 </span>
               </button>
@@ -263,11 +338,11 @@ export function WizardPage() {
 
         {/* Step 1: Project & Cost OR Education */}
         {wizardStep === 1 && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             {profile.purpose === 'business' ? (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-slate-900">
+                  <label className="mb-2.5 block text-sm font-medium text-ink-primary">
                     {t('wizard.projectTypeLabel')}
                   </label>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -278,14 +353,15 @@ export function WizardPage() {
                         <button
                           key={item.id}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => updateProfile({ projectType: item.id })}
-                          className={`tap-target flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-semibold transition ${
+                          className={`tap-target flex flex-col items-center justify-center gap-2 rounded-lg border px-2 py-3 text-xs font-medium transition-colors duration-150 ease-passbook ${
                             active
-                              ? 'border-brand-600 bg-brand-50 text-brand-800'
-                              : 'border-surface-border bg-white text-slate-700 hover:bg-surface-base'
+                              ? 'border-brand-600 bg-brand-50 text-brand-700'
+                              : 'border-paper-border bg-paper-card text-ink-secondary hover:bg-paper-base hover:text-ink-primary'
                           }`}
                         >
-                          <Icon className="h-5 w-5" />
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
                           <span className="text-center">{t(`projectTypes.${item.id}`)}</span>
                         </button>
                       );
@@ -294,7 +370,7 @@ export function WizardPage() {
                 </div>
 
                 {/* Reverse savings-only toggle */}
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-saffron-200 bg-saffron-50 p-3.5">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-paper-border bg-paper-base p-4">
                   <input
                     type="checkbox"
                     checked={Boolean(profile.savingsOnlyMode)}
@@ -308,19 +384,24 @@ export function WizardPage() {
                       }
                       updateProfile(updates);
                     }}
-                    className="mt-1 h-5 w-5 rounded border-slate-300 text-brand-600"
+                    className="mt-0.5 h-5 w-5 rounded border-paper-rule text-brand-600 accent-brand-600"
                   />
                   <div>
-                    <span className="block text-sm font-bold text-slate-900">
+                    <span className="block text-sm font-medium text-ink-primary">
                       {t('wizard.savingsOnlyToggle')}
                     </span>
-                    <span className="text-xs text-slate-600">{t('wizard.savingsOnlyHelp')}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-ink-secondary">
+                      {t('wizard.savingsOnlyHelp')}
+                    </span>
                   </div>
                 </label>
 
                 {profile.savingsOnlyMode ? (
                   <div className="space-y-3">
-                    <label htmlFor="savings-input" className="block text-sm font-bold text-slate-900">
+                    <label
+                      htmlFor="savings-input"
+                      className="block text-sm font-medium text-ink-primary"
+                    >
                       {t('wizard.savingsInputLabel')}
                     </label>
                     <div className="flex gap-2">
@@ -335,8 +416,8 @@ export function WizardPage() {
                           const maxCost = val ? Math.floor(val / config.minMarginShare) : undefined;
                           updateProfile({ marginMoney: val, projectCost: maxCost });
                         }}
-                        className="tap-target w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
-                        placeholder="15000"
+                        className={NUMERIC_INPUT_CLS}
+                        placeholder="e.g. 15,000"
                       />
                       <VoiceInputButton
                         mode="number"
@@ -349,24 +430,36 @@ export function WizardPage() {
                         }
                       />
                     </div>
+                    {profile.marginMoney !== undefined && profile.marginMoney > 0 && (
+                      <p className="font-mono text-xs text-ink-secondary tabular-nums">
+                        {formatIndianWords(profile.marginMoney, lakhUnit, croreUnit)}
+                      </p>
+                    )}
                     {savingsCalc && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-                        <p className="font-bold">
-                          {t('wizard.computedMaxCost', { cost: formatINR(savingsCalc.maxProjectCost) })}
+                      <div className="rounded-lg border border-paper-border border-l-2 border-l-brand-600 bg-paper-base p-4 font-mono text-xs text-ink-primary tabular-nums space-y-1">
+                        <p className="font-medium">
+                          {t('wizard.computedMaxCost', {
+                            cost: formatINR(savingsCalc.maxProjectCost),
+                          })}
                         </p>
-                        <p>
-                          {t('wizard.computedMaxLoan', { loan: formatINR(savingsCalc.loanAmount) })}
+                        <p className="text-ink-secondary">
+                          {t('wizard.computedMaxLoan', {
+                            loan: formatINR(savingsCalc.loanAmount),
+                          })}
                         </p>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     <div>
-                      <label htmlFor="cost-input" className="block text-sm font-bold text-slate-900">
+                      <label
+                        htmlFor="cost-input"
+                        className="block text-sm font-medium text-ink-primary"
+                      >
                         {t('wizard.costLabel')}
                       </label>
-                      <div className="mt-1 flex gap-2">
+                      <div className="mt-1.5 flex gap-2">
                         <input
                           id="cost-input"
                           type="number"
@@ -377,8 +470,8 @@ export function WizardPage() {
                             const val = parseNumericInput(e.target.value);
                             updateProfile({ projectCost: val });
                           }}
-                          className="tap-target w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
-                          placeholder="140000"
+                          className={NUMERIC_INPUT_CLS}
+                          placeholder="e.g. 1,40,000"
                         />
                         <VoiceInputButton
                           mode="number"
@@ -386,24 +479,33 @@ export function WizardPage() {
                           onNumber={(num) => updateProfile({ projectCost: num })}
                         />
                       </div>
-                      {profile.projectCost ? (
-                        <p className="mt-1 text-xs font-medium text-brand-700">
-                          {formatINR(profile.projectCost)} •{' '}
-                          {t('wizard.minMarginHint', {
-                            minMargin: formatINR(
-                              Math.ceil(profile.projectCost * config.minMarginShare),
-                            ),
-                          })}
-                        </p>
-                      ) : null}
-                      <p className="mt-1 text-xs text-slate-500">{t('wizard.capHintMicro')}</p>
+
+                      {profile.projectCost !== undefined && profile.projectCost > 0 && (
+                        <div className="mt-2 space-y-1 border-l-2 border-brand-600 pl-3 font-mono text-xs tabular-nums">
+                          <p className="font-medium text-ink-primary">
+                            {formatIndianWords(profile.projectCost, lakhUnit, croreUnit)}
+                          </p>
+                          {liveBreakdown && (
+                            <p className="text-ink-secondary">
+                              {t('wizard.capLedgerLine', {
+                                loan: formatINR(liveBreakdown.loanAmount),
+                                margin: formatINR(liveBreakdown.marginRequired),
+                              })}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      <p className="mt-1.5 text-xs text-ink-muted">{t('wizard.capHintMicro')}</p>
                     </div>
 
                     <div>
-                      <label htmlFor="margin-input" className="block text-sm font-bold text-slate-900">
+                      <label
+                        htmlFor="margin-input"
+                        className="block text-sm font-medium text-ink-primary"
+                      >
                         {t('wizard.marginLabel')}
                       </label>
-                      <div className="mt-1 flex gap-2">
+                      <div className="mt-1.5 flex gap-2">
                         <input
                           id="margin-input"
                           type="number"
@@ -413,8 +515,8 @@ export function WizardPage() {
                           onChange={(e) =>
                             updateProfile({ marginMoney: parseNumericInput(e.target.value) })
                           }
-                          className="tap-target w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
-                          placeholder="15000"
+                          className={NUMERIC_INPUT_CLS}
+                          placeholder="e.g. 15,000"
                         />
                         <VoiceInputButton
                           mode="number"
@@ -422,24 +524,27 @@ export function WizardPage() {
                           onNumber={(num) => updateProfile({ marginMoney: num })}
                         />
                       </div>
-                      {profile.marginMoney ? (
-                        <p className="mt-1 text-xs font-medium text-slate-600">
-                          {formatINR(profile.marginMoney)}
+                      {profile.marginMoney !== undefined && profile.marginMoney > 0 && (
+                        <p className="mt-1.5 font-mono text-xs text-ink-secondary tabular-nums">
+                          {formatIndianWords(profile.marginMoney, lakhUnit, croreUnit)}
                         </p>
-                      ) : null}
+                      )}
                     </div>
                   </div>
                 )}
               </>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-paper-border border-l-2 border-l-amber-600 bg-amber-50/60 p-3.5 text-xs leading-relaxed text-amber-900">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
                   <span>{t('wizard.eduAssumedBanner')}</span>
                 </div>
 
                 <div>
-                  <label htmlFor="edu-course" className="block text-sm font-bold text-slate-900">
+                  <label
+                    htmlFor="edu-course"
+                    className="block text-sm font-medium text-ink-primary"
+                  >
                     {t('wizard.eduCourseLabel')}
                   </label>
                   <input
@@ -448,12 +553,12 @@ export function WizardPage() {
                     value={profile.educationCourse ?? ''}
                     onChange={(e) => updateProfile({ educationCourse: e.target.value })}
                     placeholder={t('wizard.eduCoursePlaceholder')}
-                    className="tap-target mt-1 w-full rounded-xl border border-surface-border px-4 py-2.5 text-base"
+                    className={`mt-1.5 ${INPUT_CLS}`}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="edu-inst" className="block text-sm font-bold text-slate-900">
+                  <label htmlFor="edu-inst" className="block text-sm font-medium text-ink-primary">
                     {t('wizard.eduInstitutionLabel')}
                   </label>
                   <input
@@ -462,16 +567,19 @@ export function WizardPage() {
                     value={profile.educationInstitution ?? ''}
                     onChange={(e) => updateProfile({ educationInstitution: e.target.value })}
                     placeholder={t('wizard.eduInstitutionPlaceholder')}
-                    className="tap-target mt-1 w-full rounded-xl border border-surface-border px-4 py-2.5 text-base"
+                    className={`mt-1.5 ${INPUT_CLS}`}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="edu-cost" className="block text-sm font-bold text-slate-900">
+                    <label
+                      htmlFor="edu-cost"
+                      className="block text-sm font-medium text-ink-primary"
+                    >
                       {t('wizard.costLabel')}
                     </label>
-                    <div className="mt-1 flex gap-2">
+                    <div className="mt-1.5 flex gap-2">
                       <input
                         id="edu-cost"
                         type="number"
@@ -481,8 +589,8 @@ export function WizardPage() {
                         onChange={(e) =>
                           updateProfile({ projectCost: parseNumericInput(e.target.value) })
                         }
-                        className="tap-target w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
-                        placeholder="420000"
+                        className={NUMERIC_INPUT_CLS}
+                        placeholder="e.g. 4,20,000"
                       />
                       <VoiceInputButton
                         mode="number"
@@ -490,9 +598,17 @@ export function WizardPage() {
                         onNumber={(num) => updateProfile({ projectCost: num })}
                       />
                     </div>
+                    {profile.projectCost !== undefined && profile.projectCost > 0 && (
+                      <p className="mt-1.5 font-mono text-xs text-ink-secondary tabular-nums">
+                        {formatIndianWords(profile.projectCost, lakhUnit, croreUnit)}
+                      </p>
+                    )}
                   </div>
                   <div>
-                    <label htmlFor="edu-margin" className="block text-sm font-bold text-slate-900">
+                    <label
+                      htmlFor="edu-margin"
+                      className="block text-sm font-medium text-ink-primary"
+                    >
                       {t('wizard.marginLabel')}
                     </label>
                     <input
@@ -504,15 +620,23 @@ export function WizardPage() {
                       onChange={(e) =>
                         updateProfile({ marginMoney: parseNumericInput(e.target.value) })
                       }
-                      className="tap-target mt-1 w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
-                      placeholder="45000"
+                      className={`mt-1.5 ${NUMERIC_INPUT_CLS}`}
+                      placeholder="e.g. 45,000"
                     />
+                    {profile.marginMoney !== undefined && profile.marginMoney > 0 && (
+                      <p className="mt-1.5 font-mono text-xs text-ink-secondary tabular-nums">
+                        {formatIndianWords(profile.marginMoney, lakhUnit, croreUnit)}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="edu-dur" className="block text-sm font-bold text-slate-900">
+                    <label
+                      htmlFor="edu-dur"
+                      className="block text-sm font-medium text-ink-primary"
+                    >
                       {t('wizard.eduDurationLabel')}
                     </label>
                     <input
@@ -526,18 +650,18 @@ export function WizardPage() {
                           educationDurationMonths: parseNumericInput(e.target.value),
                         })
                       }
-                      className="tap-target mt-1 w-full rounded-xl border border-surface-border px-4 py-2.5 text-base"
+                      className={`mt-1.5 ${NUMERIC_INPUT_CLS}`}
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="tap-target flex w-full cursor-pointer items-center gap-2 rounded-xl border border-surface-border px-3 py-2 text-sm font-medium">
+                    <label className="tap-target flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-paper-border bg-paper-base px-3.5 py-2.5 text-sm font-medium text-ink-primary">
                       <input
                         type="checkbox"
                         checked={Boolean(profile.educationAdmissionConfirmed)}
                         onChange={(e) =>
                           updateProfile({ educationAdmissionConfirmed: e.target.checked })
                         }
-                        className="h-4 w-4 rounded text-brand-600"
+                        className="h-4 w-4 rounded accent-brand-600"
                       />
                       <span>{t('wizard.eduAdmissionLabel')}</span>
                     </label>
@@ -552,16 +676,17 @@ export function WizardPage() {
         {wizardStep === 2 && (
           <div className="space-y-5">
             {!consent.scopes.income && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-900">
-                {t('wizard.incomeSkippedBanner')}
+              <div className="flex items-start gap-2.5 rounded-lg border border-paper-border border-l-2 border-l-amber-600 bg-amber-50/60 p-3.5 text-xs text-amber-900">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span>{t('wizard.incomeSkippedBanner')}</span>
               </div>
             )}
 
             <div>
-              <label htmlFor="income-input" className="block text-sm font-bold text-slate-900">
+              <label htmlFor="income-input" className="block text-sm font-medium text-ink-primary">
                 {t('wizard.incomeLabel')}
               </label>
-              <div className="mt-1 flex gap-2">
+              <div className="mt-1.5 flex gap-2">
                 <input
                   id="income-input"
                   type="number"
@@ -572,8 +697,8 @@ export function WizardPage() {
                   onChange={(e) =>
                     updateProfile({ annualFamilyIncome: parseNumericInput(e.target.value) })
                   }
-                  className="tap-target w-full rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold disabled:bg-surface-muted disabled:text-slate-400"
-                  placeholder="240000"
+                  className={NUMERIC_INPUT_CLS}
+                  placeholder="e.g. 2,40,000"
                 />
                 <VoiceInputButton
                   mode="number"
@@ -581,14 +706,21 @@ export function WizardPage() {
                   onNumber={(num) => updateProfile({ annualFamilyIncome: num })}
                 />
               </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {profile.annualFamilyIncome ? `${formatINR(profile.annualFamilyIncome)} • ` : ''}
+              {profile.annualFamilyIncome !== undefined && profile.annualFamilyIncome > 0 && (
+                <p className="mt-2 border-l-2 border-brand-600 pl-3 font-mono text-xs font-medium text-ink-primary tabular-nums">
+                  {formatIndianWords(profile.annualFamilyIncome, lakhUnit, croreUnit)}
+                </p>
+              )}
+              <p className="mt-1.5 text-xs text-ink-muted">
                 {t('wizard.incomeHint', { limit: formatINR(config.incomeLimitAnnual) })}
               </p>
             </div>
 
             <div>
-              <label htmlFor="household-input" className="block text-sm font-bold text-slate-900">
+              <label
+                htmlFor="household-input"
+                className="block text-sm font-medium text-ink-primary"
+              >
                 {t('wizard.householdLabel')}
               </label>
               <input
@@ -600,12 +732,12 @@ export function WizardPage() {
                 onChange={(e) =>
                   updateProfile({ householdSize: parseNumericInput(e.target.value) })
                 }
-                className="tap-target mt-1 w-32 rounded-xl border border-surface-border px-4 py-2.5 text-base font-semibold"
+                className={`mt-1.5 w-32 rounded-lg border border-paper-border bg-paper-card px-4 py-2.5 font-mono text-base font-medium text-ink-primary tabular-nums tap-target`}
               />
             </div>
 
             <div>
-              <span className="mb-2 block text-sm font-bold text-slate-900">
+              <span className="mb-2 block text-sm font-medium text-ink-primary">
                 {t('wizard.categoryLabel')}
               </span>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -615,45 +747,53 @@ export function WizardPage() {
                     { id: 'other', label: t('wizard.categoryOther') },
                     { id: 'undisclosed', label: t('wizard.categoryUndisclosed') },
                   ] as Array<{ id: Category; label: string }>
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={!consent.scopes.category}
-                    onClick={() => updateProfile({ category: opt.id })}
-                    className={`tap-target rounded-xl border-2 px-3 py-3 text-sm font-semibold transition disabled:opacity-50 ${
-                      profile.category === opt.id
-                        ? 'border-brand-600 bg-brand-50 text-brand-800'
-                        : 'border-surface-border bg-white text-slate-700 hover:bg-surface-base'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+                ).map((opt) => {
+                  const active = profile.category === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={!consent.scopes.category}
+                      onClick={() => updateProfile({ category: opt.id })}
+                      className={`tap-target inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-3 text-sm font-medium transition-colors duration-150 ease-passbook disabled:opacity-50 ${
+                        active
+                          ? 'border-brand-600 bg-brand-50 text-brand-700'
+                          : 'border-paper-border bg-paper-card text-ink-secondary hover:bg-paper-base hover:text-ink-primary'
+                      }`}
+                    >
+                      {active && <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">{t('wizard.categoryNote')}</p>
+              <p className="mt-2 text-xs text-ink-muted">{t('wizard.categoryNote')}</p>
             </div>
           </div>
         )}
 
         {/* Step 3: Location */}
         {wizardStep === 3 && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleUseLocation}
                 disabled={locating || !consent.scopes.location}
-                className="tap-target inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                className="tap-target inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white transition-colors duration-150 ease-passbook hover:bg-brand-700 disabled:opacity-50"
               >
-                <LocateFixed className="h-4 w-4" />
+                <LocateFixed className="h-4 w-4" strokeWidth={1.5} />
                 <span>{locating ? t('wizard.locating') : t('wizard.useMyLocation')}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="state-select" className="block text-sm font-bold text-slate-900">
+                <label
+                  htmlFor="state-select"
+                  className="block text-sm font-medium text-ink-primary"
+                >
                   {t('wizard.stateLabel')}
                 </label>
                 <select
@@ -661,9 +801,14 @@ export function WizardPage() {
                   value={selectedState}
                   disabled={!consent.scopes.location}
                   onChange={(e) =>
-                    updateProfile({ state: e.target.value, district: '', lat: undefined, lng: undefined })
+                    updateProfile({
+                      state: e.target.value,
+                      district: '',
+                      lat: undefined,
+                      lng: undefined,
+                    })
                   }
-                  className="tap-target mt-1 w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm font-medium"
+                  className={`mt-1.5 ${INPUT_CLS}`}
                 >
                   <option value="">—</option>
                   {states.map((st) => (
@@ -675,7 +820,10 @@ export function WizardPage() {
               </div>
 
               <div>
-                <label htmlFor="district-select" className="block text-sm font-bold text-slate-900">
+                <label
+                  htmlFor="district-select"
+                  className="block text-sm font-medium text-ink-primary"
+                >
                   {t('wizard.districtLabel')}
                 </label>
                 <select
@@ -692,7 +840,7 @@ export function WizardPage() {
                     });
                     if (match) setPinDraft(match.pinCode);
                   }}
-                  className="tap-target mt-1 w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm font-medium"
+                  className={`mt-1.5 ${INPUT_CLS}`}
                 >
                   <option value="">—</option>
                   {districtOptions.map((d) => (
@@ -705,10 +853,10 @@ export function WizardPage() {
             </div>
 
             <div>
-              <label htmlFor="pin-input" className="block text-sm font-bold text-slate-900">
+              <label htmlFor="pin-input" className="block text-sm font-medium text-ink-primary">
                 {t('wizard.pinLabel')}
               </label>
-              <div className="mt-1 flex gap-2">
+              <div className="mt-1.5 flex gap-2">
                 <input
                   id="pin-input"
                   type="text"
@@ -718,13 +866,13 @@ export function WizardPage() {
                   value={pinDraft}
                   onChange={(e) => setPinDraft(e.target.value)}
                   placeholder="411001"
-                  className="tap-target w-44 rounded-xl border border-surface-border px-3 py-2 text-sm font-semibold"
+                  className="tap-target w-44 rounded-lg border border-paper-border bg-paper-card px-3 font-mono text-sm font-medium text-ink-primary tabular-nums"
                 />
                 <button
                   type="button"
                   disabled={!consent.scopes.location}
                   onClick={handleApplyPin}
-                  className="tap-target rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100"
+                  className="tap-target rounded-lg border border-paper-border bg-paper-base px-4 text-sm font-medium text-ink-primary transition-colors duration-150 ease-passbook hover:bg-paper-raised"
                 >
                   {t('wizard.pinLookup')}
                 </button>
@@ -732,67 +880,109 @@ export function WizardPage() {
             </div>
 
             {profile.lat !== undefined && profile.lng !== undefined && (
-              <p className="text-xs font-medium text-emerald-700">
-                ✓ {t('wizard.locationSet', { lat: profile.lat.toFixed(4), lng: profile.lng.toFixed(4) })}
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-700 tabular-nums">
+                <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span>
+                  {t('wizard.locationSet', {
+                    lat: profile.lat.toFixed(4),
+                    lng: profile.lng.toFixed(4),
+                  })}
+                </span>
               </p>
             )}
           </div>
         )}
 
-        {/* Step 4: Review */}
+        {/* Step 4: Review Ledger */}
         {wizardStep === 4 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">{t('wizard.reviewTitle')}</h2>
-            <p className="text-sm text-slate-600">{t('wizard.reviewSubtitle')}</p>
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.steps.purpose')}</dt>
-                <dd className="font-bold text-slate-900">
-                  {profile.purpose === 'education'
-                    ? t('wizard.purposeEducation')
-                    : t('wizard.purposeBusiness')}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.costLabel')}</dt>
-                <dd className="font-bold text-slate-900">
-                  {profile.projectCost ? formatINR(profile.projectCost) : '—'}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.marginLabel')}</dt>
-                <dd className="font-bold text-slate-900">
-                  {profile.marginMoney !== undefined ? formatINR(profile.marginMoney) : '—'}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.incomeLabel')}</dt>
-                <dd className="font-bold text-slate-900">
-                  {profile.annualFamilyIncome ? formatINR(profile.annualFamilyIncome) : '—'}
-                </dd>
-              </div>
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.categoryLabel')}</dt>
-                <dd className="font-bold text-slate-900">{profile.category ?? 'undisclosed'}</dd>
-              </div>
-              <div className="rounded-xl border border-surface-border bg-surface-base p-3">
-                <dt className="text-xs text-slate-500">{t('wizard.steps.location')}</dt>
-                <dd className="font-bold text-slate-900">
-                  {[profile.district, profile.state].filter(Boolean).join(', ') || '—'}
-                </dd>
-              </div>
+            <div>
+              <h2 className="text-lg font-medium text-ink-primary">{t('wizard.reviewTitle')}</h2>
+              <p className="mt-1 text-sm text-ink-secondary">{t('wizard.reviewSubtitle')}</p>
+            </div>
+            <dl className="divide-y divide-dashed divide-paper-rule border-y border-dashed border-paper-rule text-sm">
+              {[
+                {
+                  idx: '01',
+                  label: t('wizard.steps.purpose'),
+                  value:
+                    profile.purpose === 'education'
+                      ? t('wizard.purposeEducation')
+                      : t('wizard.purposeBusiness'),
+                  mono: false,
+                },
+                {
+                  idx: '02',
+                  label: t('wizard.costLabel'),
+                  value: profile.projectCost
+                    ? formatIndianWords(profile.projectCost, lakhUnit, croreUnit)
+                    : t('wizard.reviewEmpty'),
+                  mono: Boolean(profile.projectCost),
+                },
+                {
+                  idx: '03',
+                  label: t('wizard.marginLabel'),
+                  value:
+                    profile.marginMoney !== undefined
+                      ? formatIndianWords(profile.marginMoney, lakhUnit, croreUnit)
+                      : t('wizard.reviewEmpty'),
+                  mono: profile.marginMoney !== undefined,
+                },
+                {
+                  idx: '04',
+                  label: t('wizard.incomeLabel'),
+                  value: profile.annualFamilyIncome
+                    ? formatIndianWords(profile.annualFamilyIncome, lakhUnit, croreUnit)
+                    : t('wizard.reviewEmpty'),
+                  mono: Boolean(profile.annualFamilyIncome),
+                },
+                {
+                  idx: '05',
+                  label: t('wizard.categoryLabel'),
+                  value: translateCategory(profile.category),
+                  mono: false,
+                },
+                {
+                  idx: '06',
+                  label: t('wizard.steps.location'),
+                  value:
+                    [profile.district, profile.state].filter(Boolean).join(', ') ||
+                    t('wizard.reviewEmpty'),
+                  mono: false,
+                },
+              ].map((row) => (
+                <div
+                  key={row.idx}
+                  className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <dt className="flex items-center gap-3 text-ink-secondary">
+                    <span className="font-mono text-xs text-ink-muted tabular-nums">{row.idx}</span>
+                    <span>{row.label}</span>
+                  </dt>
+                  <dd
+                    className={`pl-7 font-medium text-ink-primary sm:pl-0 sm:text-right ${
+                      row.mono ? 'font-mono tabular-nums' : ''
+                    }`}
+                  >
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </div>
         )}
 
         {errorMsg && (
-          <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">
+          <p
+            role="alert"
+            className="rounded-lg border border-rose-200 border-l-2 border-l-rose-600 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-800"
+          >
             {errorMsg}
           </p>
         )}
 
-        {/* Navigation buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border pt-4">
+        {/* Navigation buttons — single consistent deep-teal primary action */}
+        <div className="passbook-rule flex flex-wrap items-center justify-between gap-3 pt-5">
           <button
             type="button"
             disabled={wizardStep === 0}
@@ -800,9 +990,9 @@ export function WizardPage() {
               setErrorMsg(null);
               setWizardStep(wizardStep - 1);
             }}
-            className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-surface-border bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-muted disabled:opacity-40"
+            className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-card px-4 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary disabled:opacity-40"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
             <span>{t('app.back')}</span>
           </button>
 
@@ -810,19 +1000,19 @@ export function WizardPage() {
             <button
               type="button"
               onClick={handleNext}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+              className="tap-target inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 text-sm font-medium text-white transition-colors duration-150 ease-passbook hover:bg-brand-700"
             >
               <span>{t('app.next')}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void handleFinish()}
-              className="tap-target inline-flex items-center gap-2 rounded-xl bg-saffron-500 px-6 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-saffron-200"
+              className="tap-target inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 text-sm font-medium text-white transition-colors duration-150 ease-passbook hover:bg-brand-700"
             >
               <span>{t('wizard.seeResult')}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </button>
           )}
         </div>

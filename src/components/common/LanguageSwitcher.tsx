@@ -15,7 +15,7 @@ export function LanguageSwitcher({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
     <div
       role="group"
       aria-label="Language switcher"
-      className="inline-flex items-center rounded-xl border border-surface-border bg-white p-0.5"
+      className="hc-surface inline-flex items-center rounded-lg border border-paper-border bg-paper-raised p-0.5"
     >
       {LANGUAGES.map((item) => {
         const active = language === item.code;
@@ -26,12 +26,14 @@ export function LanguageSwitcher({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
             aria-pressed={active}
             aria-label={item.aria}
             onClick={() => setLanguage(item.code)}
-            className={`rounded-lg font-semibold transition ${
-              size === 'lg' ? 'tap-target px-4 py-2 text-base' : 'min-h-[36px] px-2.5 py-1 text-xs'
+            className={`inline-flex items-center justify-center rounded-[6px] font-medium transition-colors duration-150 ease-passbook ${
+              size === 'lg'
+                ? 'min-h-[44px] min-w-[48px] px-3.5 text-sm'
+                : 'min-h-[40px] min-w-[38px] px-2 text-xs sm:min-h-[44px] sm:min-w-[44px]'
             } ${
               active
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-700 hover:bg-surface-muted'
+                ? 'bg-brand-600 text-white'
+                : 'text-ink-secondary hover:text-ink-primary hover:bg-paper-card'
             }`}
           >
             {item.label}

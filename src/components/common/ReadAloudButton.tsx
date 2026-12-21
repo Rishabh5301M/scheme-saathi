@@ -68,9 +68,13 @@ export function ReadAloudButton({ text, compact = false, className = '' }: ReadA
       onClick={handleToggle}
       aria-label={speaking ? t('voice.stopReading') : t('voice.readAloud')}
       title={speaking ? t('voice.stopReading') : t('voice.readAloud')}
-      className={`tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-100 ${className}`}
+      className={`tap-target inline-flex items-center justify-center gap-2 rounded-lg border border-paper-border bg-paper-card px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary ${className}`}
     >
-      {speaking ? <Square className="h-4 w-4 shrink-0" /> : <Volume2 className="h-4 w-4 shrink-0" />}
+      {speaking ? (
+        <Square className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+      ) : (
+        <Volume2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+      )}
       {!compact && <span>{speaking ? t('voice.stopReading') : t('voice.readAloud')}</span>}
     </button>
   );

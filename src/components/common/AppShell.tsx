@@ -1,23 +1,25 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BookOpen,
   Calculator,
+  ChevronDown,
   ClipboardCheck,
   Contrast,
-  FileLock2,
+  FileCheck2,
+  FileText,
+  History,
   Home,
   Info,
+  Lock,
   MapPin,
-  Menu,
   MessageSquare,
-  ShieldCheck,
+  MoreHorizontal,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   Type,
   X,
 } from 'lucide-react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../store/useAppStore';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -29,24 +31,38 @@ interface NavItem {
   icon: typeof Home;
 }
 
-const PRIMARY_NAV: NavItem[] = [
+const DESKTOP_PRIMARY_NAV: NavItem[] = [
   { to: '/', labelKey: 'nav.home', icon: Home },
-  { to: '/consent', labelKey: 'nav.consent', icon: ShieldCheck },
-  { to: '/start', labelKey: 'nav.wizard', icon: Sparkles },
-  { to: '/chat', labelKey: 'nav.chat', icon: MessageSquare },
-  { to: '/result', labelKey: 'nav.result', icon: FileLock2 },
+  { to: '/start', labelKey: 'nav.checkEligibility', icon: FileCheck2 },
   { to: '/calculator', labelKey: 'nav.calculator', icon: Calculator },
   { to: '/partners', labelKey: 'nav.partners', icon: MapPin },
+];
+
+const GROUP_APPLICATION: NavItem[] = [
+  { to: '/result', labelKey: 'nav.result', icon: FileText },
   { to: '/checklist', labelKey: 'nav.checklist', icon: ClipboardCheck },
-  { to: '/audit', labelKey: 'nav.audit', icon: ShieldCheck },
+  { to: '/chat', labelKey: 'nav.chat', icon: MessageSquare },
+];
+
+const GROUP_TRUST: NavItem[] = [
+  { to: '/consent', labelKey: 'nav.consentPrivacy', icon: Lock },
+  { to: '/audit', labelKey: 'nav.audit', icon: History },
   { to: '/learn', labelKey: 'nav.learn', icon: BookOpen },
   { to: '/about', labelKey: 'nav.about', icon: Info },
   { to: '/officer', labelKey: 'nav.officer', icon: SlidersHorizontal },
 ];
 
+const MOBILE_BOTTOM_NAV: Array<NavItem & { shortKey: string }> = [
+  { to: '/', labelKey: 'nav.home', shortKey: 'nav.home', icon: Home },
+  { to: '/start', labelKey: 'nav.checkEligibility', shortKey: 'nav.checkShort', icon: FileCheck2 },
+  { to: '/calculator', labelKey: 'nav.calculator', shortKey: 'nav.emiShort', icon: Calculator },
+  { to: '/partners', labelKey: 'nav.partners', shortKey: 'nav.partners', icon: MapPin },
+];
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const highContrast = useAppStore((s) => s.highContrast);
   const largeText = useAppStore((s) => s.largeText);
   const toggleHighContrast = useAppStore((s) => s.toggleHighContrast);
@@ -56,8 +72,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const showToast = useAppStore((s) => s.showToast);
   const clearToast = useAppStore((s) => s.clearToast);
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
+
+  const moreRef = useRef<HTMLDivElement | null>(null);
+  const a11yRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.contrast = highContrast ? 'high' : 'normal';
@@ -73,218 +94,452 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage, clearToast]);
 
+  useEffect(() => {
+    setMoreOpen(false);
+    setA11yOpen(false);
+    setMobileDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (moreRef.current && !moreRef.current.contains(target)) {
+        setMoreOpen(false);
+      }
+      if (a11yRef.current && !a11yRef.current.contains(target)) {
+        setA11yOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        setA11yOpen(false);
+        setMobileDrawerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  const isMoreRouteActive = [...GROUP_APPLICATION, ...GROUP_TRUST].some(
+    (item) => item.to === location.pathname,
+  );
+
   const handleConfirmRevoke = () => {
     revokeAndDeleteAll();
     setConfirmRevoke(false);
-    setMobileMenuOpen(false);
+    setMobileDrawerOpen(false);
     showToast(t('app.revokedToast'));
     navigate('/');
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-base">
-      {/* Synthetic sample data banner */}
-      <div className="bg-saffron-100 border-b border-saffron-200 px-3 py-2 text-center text-xs font-medium text-saffron-700">
+    <div className="flex min-h-screen flex-col bg-paper-base text-ink-primary">
+      {/* Subtle muted demo-data strip */}
+      <div className="hc-surface border-b border-paper-border bg-paper-raised px-4 py-2 text-center text-xs text-ink-secondary">
         <span>{t('app.sampleBanner')} </span>
-        <Link to="/about" className="underline font-semibold hover:text-saffron-700">
+        <Link
+          to="/about"
+          className="font-medium text-ink-primary underline decoration-paper-rule underline-offset-4 hover:text-brand-600"
+        >
           {t('app.viewAbout')}
         </Link>
       </div>
 
-      {/* Main sticky header */}
-      <header className="hc-surface sticky top-0 z-40 border-b border-surface-border bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-lg" />
+      {/* Single-row flat sticky header */}
+      <header className="hc-surface sticky top-0 z-40 border-b border-paper-border bg-paper-card">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+          {/* Brand wordmark */}
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-lg" />
             <div className="leading-tight">
-              <div className="text-base font-extrabold tracking-tight text-brand-700">
+              <div className="text-base font-semibold tracking-tight text-ink-primary">
                 {t('app.name')}
               </div>
-              <div className="hidden text-[11px] font-medium text-slate-500 sm:block">
+              <div className="hidden text-xs text-ink-muted sm:block">
                 {t('app.onDeviceBadge')}
               </div>
             </div>
           </Link>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Desktop center nav: 4 primary links + More popover */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+            {DESKTOP_PRIMARY_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                  }`
+                }
+              >
+                {t(item.labelKey)}
+              </NavLink>
+            ))}
+
+            <div className="relative" ref={moreRef}>
+              <button
+                type="button"
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setMoreOpen((v) => !v);
+                  setA11yOpen(false);
+                }}
+                className={`inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                  isMoreRouteActive || moreOpen
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                }`}
+              >
+                <span>{t('nav.more')}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ease-passbook ${
+                    moreOpen ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={1.5}
+                />
+              </button>
+
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="hc-surface absolute right-0 top-[calc(100%+8px)] w-64 rounded-xl border border-paper-border bg-paper-card p-2 shadow-[0_8px_24px_rgba(31,27,22,0.08)]"
+                >
+                  <div className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-ink-muted">
+                    {t('nav.yourApplication')}
+                  </div>
+                  <div className="space-y-0.5">
+                    {GROUP_APPLICATION.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          role="menuitem"
+                          className={({ isActive }) =>
+                            `flex min-h-[40px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                              isActive
+                                ? 'bg-brand-50 text-brand-700'
+                                : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                            }`
+                          }
+                        >
+                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                          <span>{t(item.labelKey)}</span>
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+
+                  <div className="passbook-rule my-2" />
+
+                  <div className="px-2.5 pb-1 text-xs font-medium text-ink-muted">
+                    {t('nav.trustInfo')}
+                  </div>
+                  <div className="space-y-0.5">
+                    {GROUP_TRUST.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          role="menuitem"
+                          className={({ isActive }) =>
+                            `flex min-h-[40px] items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                              isActive
+                                ? 'bg-brand-50 text-brand-700'
+                                : 'text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                            }`
+                          }
+                        >
+                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                          <span>{t(item.labelKey)}</span>
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Right controls: Language switcher + single Display Options popover */}
+          <div className="flex shrink-0 items-center gap-2">
             <LanguageSwitcher size="sm" />
 
-            <button
-              type="button"
-              onClick={toggleHighContrast}
-              aria-pressed={highContrast}
-              aria-label={t('app.highContrast')}
-              title={t('app.highContrast')}
-              className={`min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border px-2 text-xs font-semibold transition ${
-                highContrast
-                  ? 'border-brand-700 bg-brand-600 text-white'
-                  : 'border-surface-border bg-white text-slate-700 hover:bg-surface-muted'
-              }`}
-            >
-              <Contrast className="h-4 w-4" />
-            </button>
+            <div className="relative" ref={a11yRef}>
+              <button
+                type="button"
+                aria-expanded={a11yOpen}
+                aria-haspopup="menu"
+                aria-label={t('nav.accessibility')}
+                title={t('nav.accessibility')}
+                onClick={() => {
+                  setA11yOpen((v) => !v);
+                  setMoreOpen(false);
+                }}
+                className={`tap-target inline-flex items-center justify-center rounded-lg border px-2 transition-colors duration-150 ease-passbook ${
+                  highContrast || largeText || a11yOpen
+                    ? 'border-brand-600 bg-brand-50 text-brand-700'
+                    : 'border-paper-border bg-paper-card text-ink-secondary hover:bg-paper-raised hover:text-ink-primary'
+                }`}
+              >
+                <Contrast className="h-4 w-4" strokeWidth={1.5} />
+              </button>
 
-            <button
-              type="button"
-              onClick={toggleLargeText}
-              aria-pressed={largeText}
-              aria-label={t('app.largeText')}
-              title={t('app.largeText')}
-              className={`min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border px-2 text-xs font-semibold transition ${
-                largeText
-                  ? 'border-brand-700 bg-brand-600 text-white'
-                  : 'border-surface-border bg-white text-slate-700 hover:bg-surface-muted'
-              }`}
-            >
-              <Type className="h-4 w-4" />
-            </button>
+              {a11yOpen && (
+                <div
+                  role="menu"
+                  className="hc-surface absolute right-0 top-[calc(100%+8px)] w-56 rounded-xl border border-paper-border bg-paper-card p-2 shadow-[0_8px_24px_rgba(31,27,22,0.08)]"
+                >
+                  <div className="px-2.5 pb-1.5 pt-1 text-xs font-medium text-ink-muted">
+                    {t('nav.accessibility')}
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={highContrast}
+                    onClick={toggleHighContrast}
+                    className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                      highContrast
+                        ? 'bg-brand-50 text-brand-700'
+                        : 'text-ink-primary hover:bg-paper-raised'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Contrast className="h-4 w-4" strokeWidth={1.5} />
+                      <span>{t('app.highContrast')}</span>
+                    </span>
+                    <span className="font-mono text-xs tabular-nums">
+                      {highContrast ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={largeText}
+                    onClick={toggleLargeText}
+                    className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-passbook ${
+                      largeText
+                        ? 'bg-brand-50 text-brand-700'
+                        : 'text-ink-primary hover:bg-paper-raised'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Type className="h-4 w-4" strokeWidth={1.5} />
+                      <span>{t('app.largeText')}</span>
+                    </span>
+                    <span className="font-mono text-xs tabular-nums">
+                      {largeText ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
 
+      {/* Main content */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-12 md:pt-8">
+        {children}
+      </main>
+
+      {/* Calm footer with single Revoke control */}
+      <footer className="hc-surface mb-16 border-t border-paper-border bg-paper-card px-4 py-8 text-center md:mb-0">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4">
+          <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
+            “{t('app.closingQuote')}”
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => setConfirmRevoke(true)}
-              aria-label={t('app.revokeBtn')}
-              title={t('app.revokeBtn')}
-              className="hidden md:inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+              className="tap-target inline-flex items-center gap-2 rounded-lg border border-paper-border bg-paper-base px-4 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} />
               <span>{t('app.revokeBtn')}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
-              aria-label={t('nav.menu')}
-              className="inline-flex lg:hidden min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-surface-border bg-white text-slate-700"
+            <Link
+              to="/about"
+              className="tap-target inline-flex items-center rounded-lg border border-paper-border px-4 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-passbook hover:bg-paper-raised hover:text-ink-primary"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+              {t('app.viewAbout')}
+            </Link>
           </div>
+          <p className="text-xs text-ink-muted">
+            {t('app.name')} · {t('app.onDeviceBadge')} · © OpenStreetMap contributors
+          </p>
         </div>
+      </footer>
 
-        {/* Desktop horizontal nav */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:block border-t border-surface-border bg-surface-base/60"
-        >
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5">
-            {PRIMARY_NAV.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                      isActive
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : 'text-slate-700 hover:bg-white hover:text-brand-700'
-                    }`
-                  }
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t(item.labelKey)}</span>
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Mobile dropdown menu */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="lg:hidden border-t border-surface-border bg-white px-3 py-3 shadow-lg"
+      {/* Mobile fixed bottom navigation bar */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="hc-surface safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-paper-border bg-paper-card md:hidden"
+      >
+        <div className="grid h-16 grid-cols-5">
+          {MOBILE_BOTTOM_NAV.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ease-passbook ${
+                    isActive ? 'text-brand-600' : 'text-ink-muted hover:text-ink-primary'
+                  }`
+                }
+              >
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <span className="truncate">{t(item.shortKey)}</span>
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            aria-expanded={mobileDrawerOpen}
+            onClick={() => setMobileDrawerOpen(true)}
+            className={`flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ease-passbook ${
+              mobileDrawerOpen || isMoreRouteActive
+                ? 'text-brand-600'
+                : 'text-ink-muted hover:text-ink-primary'
+            }`}
           >
-            <div className="grid grid-cols-2 gap-1.5">
-              {PRIMARY_NAV.map((item) => {
+            <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            <span>{t('nav.more')}</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile More Drawer */}
+      {mobileDrawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('nav.more')}
+          className="fixed inset-0 z-50 flex items-end bg-ink-primary/40 md:hidden"
+          onClick={() => setMobileDrawerOpen(false)}
+        >
+          <div
+            className="hc-surface safe-bottom max-h-[82vh] w-full overflow-y-auto rounded-t-2xl border-t border-paper-border bg-paper-card p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-base font-semibold text-ink-primary">{t('nav.more')}</span>
+              <button
+                type="button"
+                aria-label={t('app.close')}
+                onClick={() => setMobileDrawerOpen(false)}
+                className="tap-target inline-flex items-center justify-center rounded-lg border border-paper-border text-ink-secondary"
+              >
+                <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="mb-2 text-xs font-medium text-ink-muted">
+              {t('nav.yourApplication')}
+            </div>
+            <div className="space-y-1">
+              {GROUP_APPLICATION.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    end={item.to === '/'}
-                    onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `tap-target inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
+                      `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
                         isActive
-                          ? 'bg-brand-600 text-white'
-                          : 'bg-surface-base text-slate-800 hover:bg-surface-muted'
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-ink-primary hover:bg-paper-raised'
                       }`
                     }
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{t(item.labelKey)}</span>
+                    <Icon className="h-[18px] w-[18px] shrink-0 text-ink-muted" strokeWidth={1.5} />
+                    <span>{t(item.labelKey)}</span>
                   </NavLink>
                 );
               })}
             </div>
+
+            <div className="passbook-rule my-4" />
+
+            <div className="mb-2 text-xs font-medium text-ink-muted">{t('nav.trustInfo')}</div>
+            <div className="space-y-1">
+              {GROUP_TRUST.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+                        isActive
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-ink-primary hover:bg-paper-raised'
+                      }`
+                    }
+                  >
+                    <Icon className="h-[18px] w-[18px] shrink-0 text-ink-muted" strokeWidth={1.5} />
+                    <span>{t(item.labelKey)}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+
+            <div className="passbook-rule my-4" />
+
             <button
               type="button"
-              onClick={() => setConfirmRevoke(true)}
-              className="tap-target mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                setConfirmRevoke(true);
+              }}
+              className="tap-target flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 text-sm font-medium text-rose-700"
             >
-              <Trash2 className="h-4 w-4" />
-              {t('app.revokeBtn')}
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+              <span>{t('app.revokeBtn')}</span>
             </button>
-          </nav>
-        )}
-      </header>
-
-      {/* Main content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-7">
-        {children}
-      </main>
-
-      {/* Footer with always-visible Revoke button for mobile */}
-      <footer className="hc-surface border-t border-surface-border bg-white px-4 py-6 text-center text-xs text-slate-600">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3">
-          <p className="max-w-2xl font-medium italic text-slate-700">“{t('app.closingQuote')}”</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setConfirmRevoke(true)}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('app.revokeBtn')}
-            </button>
-            <Link
-              to="/about"
-              className="tap-target inline-flex items-center rounded-xl border border-surface-border px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-surface-muted"
-            >
-              {t('app.viewAbout')}
-            </Link>
           </div>
-          <p className="text-[11px] text-slate-500">
-            {t('app.name')} • {t('app.onDeviceBadge')} • © OpenStreetMap contributors
-          </p>
         </div>
-      </footer>
+      )}
 
       {/* Revoke confirmation modal */}
       {confirmRevoke && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/40 p-4"
         >
-          <div className="hc-surface w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-slate-900">{t('app.revokeConfirmTitle')}</h2>
-            <p className="mt-2 text-sm text-slate-600">{t('app.revokeConfirmBody')}</p>
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <div className="hc-surface w-full max-w-md rounded-2xl border border-paper-border bg-paper-card p-6 shadow-[0_8px_24px_rgba(31,27,22,0.12)]">
+            <h2 className="text-lg font-semibold text-ink-primary">
+              {t('app.revokeConfirmTitle')}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+              {t('app.revokeConfirmBody')}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmRevoke(false)}
-                className="tap-target rounded-xl border border-surface-border px-4 py-2 text-sm font-semibold text-slate-700"
+                className="tap-target rounded-lg border border-paper-border px-4 text-sm font-medium text-ink-primary hover:bg-paper-raised"
               >
                 {t('app.revokeCancel')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmRevoke}
-                className="tap-target rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
+                className="tap-target rounded-lg bg-rose-700 px-4 text-sm font-medium text-white hover:bg-rose-800"
               >
                 {t('app.revokeConfirmYes')}
               </button>
@@ -298,7 +553,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white shadow-xl max-w-[92vw] text-center"
+          className="fixed bottom-20 left-1/2 z-50 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-lg border border-paper-border bg-ink-primary px-4 py-3 text-center text-xs font-medium text-paper-card shadow-[0_8px_24px_rgba(31,27,22,0.16)] md:bottom-6"
         >
           {toastMessage}
         </div>
